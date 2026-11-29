@@ -149,47 +149,66 @@ class StoryboardWhitney(Scene):
         # ═══════════════════════════════════════════════════
         # Phase 3: Purple line along m = 2n boundary
         # Threading through VALLEYS between lattice points
-        # with shaded background for m >= 2n region
+        # Shaded background to the RIGHT (m >= 2n)
         # → "H. Whitney 1934"
         # ═══════════════════════════════════════════════════
 
-        # m = 2n boundary passes BETWEEN lattice points:
-        # For n=1, boundary at m=2 → line passes between m=1 and m=2 columns
-        # Thread through the midpoints (valleys):
+        # m = 2n boundary, shifted left by 1 column:
+        # Thread through valleys (midpoints between columns).
+        # For n=1: m=2n=2, boundary between m=1 and m=2 → valley at col 0.5
+        # For n=2: m=2n=4, boundary between m=3 and m=4 → valley at col 2.5
+        # etc.
         boundary_points = []
-        # Start at bottom edge, between m=1 and m=2 at n=0.5:
-        boundary_points.append(gp(0.5, -0.5))  # below the grid
+        last_n_on_grid = 0
         for n in range(N_ROWS):
             m_boundary = 2 * (n + 1)  # m = 2n (1-indexed)
-            if m_boundary <= N_COLS:
-                # Pass through the valley: halfway between m=2n-1 and m=2n columns
-                # (between the orange dot position and the next column)
-                valley_m = m_boundary - 1 + 0.5  # 0-indexed, +0.5 = valley
-                boundary_points.append(gp(valley_m, n))
+            valley_col = m_boundary - 1 - 0.5  # 0-indexed col, shifted left by 1, +0.5 = valley
+            if valley_col < N_COLS:
+                boundary_points.append(gp(valley_col, n))
+                last_n_on_grid = n
             else:
-                # Off grid — exit at the right edge
-                boundary_points.append(gp(N_COLS - 0.5, n - 0.5))
                 break
 
         purple_line = VMobject(stroke_color='#f032e6', stroke_width=2.5)
         purple_line.set_points_smoothly(boundary_points)
 
-        # Purple shaded background for m >= 2n region (upper-right of boundary):
-        # Build a polygon: boundary line + top-right corner + right edge + top edge
-        bg_points = list(boundary_points)
-        # Close the polygon along the grid edges:
-        bg_points.append(gp(N_COLS - 0.5, N_ROWS - 0.5))  # top-right corner
-        bg_points.append(gp(0.5, N_ROWS - 0.5))            # top-left (above m=1)
-        # Back to start would close it, but we want just the upper region:
+        # Dotted extension: continue straight out to m=11+ on the right:
+        last_pt = boundary_points[-1]
+        exit_pt = gp(N_COLS + 0.5, last_n_on_grid)  # beyond the grid
+        dotted_exit = DashedLine(
+            last_pt, exit_pt,
+            color='#f032e6', stroke_width=1.5, dash_length=0.06,
+        )
+
+        # Purple shaded background: to the RIGHT of the boundary (m >= 2n):
+        # Polygon: boundary line → right edge → along top → back
+        bg_right = []
+        for pt in boundary_points:
+            bg_right.append(pt)
+        # Continue along right edge up to top:
+        bg_right.append(gp(N_COLS + 0.3, last_n_on_grid))  # right of last boundary point
+        bg_right.append(gp(N_COLS + 0.3, N_ROWS - 0.5))    # top-right corner
+        # Along top to where the boundary would be at high n:
+        bg_right.append(gp(N_COLS + 0.3, N_ROWS + 0.3))     # above top-right
+        # Close back through the upper boundary extrapolation:
+        # At high n, m=2n >> 10, so the entire top of the grid is purple
+        bg_right.append(gp(boundary_points[0][0] - ox, N_ROWS + 0.3))
+        # This is getting complex — simpler: just fill the right half
         
+        # Simpler polygon: right of boundary + right edge + top + close
+        poly_pts = list(boundary_points)
+        poly_pts.append(gp(N_COLS + 0.3, last_n_on_grid))
+        poly_pts.append(gp(N_COLS + 0.3, -0.3))
+        poly_pts.append(boundary_points[0])
+
         purple_bg = Polygon(
-            *bg_points,
+            *poly_pts,
             fill_color='#f032e6', fill_opacity=0.08,
             stroke_width=0,
         )
 
         self.play(FadeIn(purple_bg), run_time=0.5)
-        self.play(Create(purple_line), run_time=3, rate_func=linear)
+        self.play(Create(purple_line), Create(dotted_exit), run_time=3, rate_func=linear)
 
         # Citation:
         whitney34_cite = VGroup(
