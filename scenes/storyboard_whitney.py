@@ -80,26 +80,34 @@ class StoryboardWhitney(Scene):
 
         # ═══════════════════════════════════════════════════
         # Phase 2: Blue contour around m=1 column
-        # Open at top, dotted continuation to n=15+
+        # with shaded background + open top
         # → "M. Morse 1931"
         # ═══════════════════════════════════════════════════
 
-        # Solid contour around m=1 (col index 0), rows 1-14:
+        # Blue shaded background behind m=1 column:
         pad = 0.15
+        blue_bg = Rectangle(
+            width=SP * 0.8,
+            height=(N_ROWS) * SP + 0.3,
+            fill_color='#00A1FF', fill_opacity=0.12,
+            stroke_width=0,
+        )
+        blue_bg.move_to(gp(0, (N_ROWS - 1) / 2) + UP * 0.15)
+
+        # Solid contour (open top):
         bot_left = gp(0, 0) + np.array([-pad, -pad, 0])
         bot_right = gp(0, 0) + np.array([pad, -pad, 0])
         top_left = gp(0, N_ROWS - 1) + np.array([-pad, pad, 0])
         top_right = gp(0, N_ROWS - 1) + np.array([pad, pad, 0])
 
-        # Solid sides + bottom:
         blue_contour = VGroup(
-            Line(bot_left, bot_right, color='#00A1FF', stroke_width=2.5),   # bottom
-            Line(bot_right, top_right, color='#00A1FF', stroke_width=2.5),  # right side
-            Line(bot_left, top_left, color='#00A1FF', stroke_width=2.5),    # left side
+            Line(bot_left, bot_right, color='#00A1FF', stroke_width=2.5),
+            Line(bot_right, top_right, color='#00A1FF', stroke_width=2.5),
+            Line(bot_left, top_left, color='#00A1FF', stroke_width=2.5),
         )
 
-        # Dotted continuation above (open top, trailing off):
-        n15_pos = gp(0, N_ROWS) + UP * 0.1  # where n=15 would be
+        # Dotted continuation:
+        n15_pos = gp(0, N_ROWS) + UP * 0.1
         dotted_left = DashedLine(
             top_left, top_left + UP * SP * 1.2,
             color='#00A1FF', stroke_width=1.5, dash_length=0.06,
@@ -108,14 +116,12 @@ class StoryboardWhitney(Scene):
             top_right, top_right + UP * SP * 1.2,
             color='#00A1FF', stroke_width=1.5, dash_length=0.06,
         )
-
-        # Blue dots at n=15 position to suggest continuation:
         ghost_dot = Dot(n15_pos, radius=DOT_R, color='#00A1FF')
         ghost_dot.set_opacity(0.4)
         ellipsis = MathTex(r"\vdots", font_size=16, color='#00A1FF')
         ellipsis.next_to(n15_pos, UP, buff=0.1)
 
-        self.play(Create(blue_contour), run_time=1.5)
+        self.play(FadeIn(blue_bg), Create(blue_contour), run_time=1.5)
         self.play(Create(dotted_left), Create(dotted_right),
                   FadeIn(ghost_dot), Write(ellipsis), run_time=1)
 
@@ -142,31 +148,47 @@ class StoryboardWhitney(Scene):
 
         # ═══════════════════════════════════════════════════
         # Phase 3: Purple line along m = 2n boundary
+        # Threading through VALLEYS between lattice points
+        # with shaded background for m >= 2n region
         # → "H. Whitney 1934"
         # ═══════════════════════════════════════════════════
 
-        # m = 2n boundary: for each n, the boundary is at m = 2n.
-        # On our grid: n is row (1-14), m is column (1-10).
-        # m = 2n means column = 2 * row.
-        # Points on the boundary (within grid):
-        # n=1→m=2, n=2→m=4, n=3→m=6, n=4→m=8, n=5→m=10
-        # n≥6 → m=2n > 10, off the grid.
-
+        # m = 2n boundary passes BETWEEN lattice points:
+        # For n=1, boundary at m=2 → line passes between m=1 and m=2 columns
+        # Thread through the midpoints (valleys):
         boundary_points = []
+        # Start at bottom edge, between m=1 and m=2 at n=0.5:
+        boundary_points.append(gp(0.5, -0.5))  # below the grid
         for n in range(N_ROWS):
             m_boundary = 2 * (n + 1)  # m = 2n (1-indexed)
             if m_boundary <= N_COLS:
-                # Weave slightly around the lattice point:
-                jitter = 0.08 * ((-1) ** n)
-                boundary_points.append(gp(m_boundary - 1, n) + np.array([jitter, 0, 0]))
+                # Pass through the valley: halfway between m=2n-1 and m=2n columns
+                # (between the orange dot position and the next column)
+                valley_m = m_boundary - 1 + 0.5  # 0-indexed, +0.5 = valley
+                boundary_points.append(gp(valley_m, n))
             else:
-                # Off grid — terminate at the edge
-                boundary_points.append(gp(N_COLS - 1, n) + np.array([SP * 0.3, 0, 0]))
+                # Off grid — exit at the right edge
+                boundary_points.append(gp(N_COLS - 0.5, n - 0.5))
                 break
 
         purple_line = VMobject(stroke_color='#f032e6', stroke_width=2.5)
         purple_line.set_points_smoothly(boundary_points)
 
+        # Purple shaded background for m >= 2n region (upper-right of boundary):
+        # Build a polygon: boundary line + top-right corner + right edge + top edge
+        bg_points = list(boundary_points)
+        # Close the polygon along the grid edges:
+        bg_points.append(gp(N_COLS - 0.5, N_ROWS - 0.5))  # top-right corner
+        bg_points.append(gp(0.5, N_ROWS - 0.5))            # top-left (above m=1)
+        # Back to start would close it, but we want just the upper region:
+        
+        purple_bg = Polygon(
+            *bg_points,
+            fill_color='#f032e6', fill_opacity=0.08,
+            stroke_width=0,
+        )
+
+        self.play(FadeIn(purple_bg), run_time=0.5)
         self.play(Create(purple_line), run_time=3, rate_func=linear)
 
         # Citation:
