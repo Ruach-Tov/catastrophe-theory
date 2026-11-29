@@ -1,13 +1,19 @@
 """
 Storyboard animation — Whitney's survey of singularity theory.
 
-The n×m lattice (14×10) forms, then:
-1. Blue contour around m=1 column → Morse 1931 citation
-2. Purple line traces upward like a snake game → Whitney 1934
-3. Orange dots appear → Whitney 1944
-4. Caption fades in at top
+Lattice: n (rows 1-14, up the left) × m (columns 1-10, along bottom).
+  n = feature-space dimensions (source)
+  m = mapping-space dimensions (target)
 
-Reference: Whitney 1955, paragraphs 3-8 of the Introduction.
+Three threads:
+  (a) Blue contour: m=1 column, open at top with dotted continuation
+      → Morse 1931: critical points of functions of n variables
+  (b) Purple line: weaves along the m=2n boundary
+      → Whitney 1934: f with no singular points when m ≥ 2n
+  (c) Orange dots: at m=2n-1 lattice points
+      → Whitney 1944: isolated singular points when m = 4n-1
+
+Caption: Whitney's Survey, 1955 ¶3-8
 """
 
 import sys, os
@@ -21,150 +27,177 @@ import numpy as np
 
 
 class StoryboardWhitney(Scene):
-    """Whitney's survey of singularity theory — animated storyboard."""
 
     def construct(self):
-        N_COLS = 14  # n (feature dimensions)
-        N_ROWS = 10  # m (mapping dimensions)
-        DOT_SPACING = 0.45
-        DOT_RADIUS = 0.04
+        N_ROWS = 14   # n (source dimensions, up the left)
+        N_COLS = 10   # m (target dimensions, along bottom)
+        SP = 0.4      # spacing
+        DOT_R = 0.035
 
-        # Center the lattice:
-        x_offset = -(N_COLS - 1) * DOT_SPACING / 2
-        y_offset = -(N_ROWS - 1) * DOT_SPACING / 2
+        # Origin at bottom-left of lattice, shifted to center the figure:
+        ox = -(N_COLS - 1) * SP / 2
+        oy = -(N_ROWS - 1) * SP / 2
 
-        def grid_pos(col, row):
-            return np.array([x_offset + col * DOT_SPACING,
-                             y_offset + row * DOT_SPACING, 0])
+        def gp(m_col, n_row):
+            """Grid position: m is column (0-indexed), n is row (0-indexed)."""
+            return np.array([ox + m_col * SP, oy + n_row * SP, 0])
 
         # ═══════════════════════════════════════════════════
-        # Phase 1: Lattice points spread out
+        # Phase 1: Lattice dots form
         # ═══════════════════════════════════════════════════
 
         dots = VGroup()
-        for row in range(N_ROWS):
-            for col in range(N_COLS):
-                dot = Dot(grid_pos(col, row), radius=DOT_RADIUS, color=WHITE)
-                dot.set_opacity(0.6)
+        for n in range(N_ROWS):
+            for m in range(N_COLS):
+                dot = Dot(gp(m, n), radius=DOT_R, color=WHITE)
+                dot.set_opacity(0.5)
                 dots.add(dot)
 
-        # Column labels (n) at the top:
-        col_labels = VGroup()
-        for col in range(N_COLS):
-            label = Text(str(col + 1), font_size=14, color=GREY)
-            label.move_to(grid_pos(col, N_ROWS) + UP * 0.15)
-            col_labels.add(label)
+        # n labels up the left (1-14):
+        n_labels = VGroup()
+        for n in range(N_ROWS):
+            label = Text(str(n + 1), font_size=13, color=GREY)
+            label.next_to(gp(-1, n), LEFT, buff=0.05)
+            n_labels.add(label)
 
-        # Row labels (m) on the right:
-        row_labels = VGroup()
-        for row in range(N_ROWS):
-            label = Text(str(row + 1), font_size=14, color=GREY)
-            label.move_to(grid_pos(N_COLS, row) + RIGHT * 0.15)
-            row_labels.add(label)
+        # m labels along the bottom (1-10):
+        m_labels = VGroup()
+        for m in range(N_COLS):
+            label = Text(str(m + 1), font_size=13, color=GREY)
+            label.next_to(gp(m, -1), DOWN, buff=0.05)
+            m_labels.add(label)
+
+        # Axis labels:
+        n_axis = Text("n", font_size=18, color=GREY_B, slant=ITALIC)
+        n_axis.next_to(gp(-1, N_ROWS // 2), LEFT, buff=0.35)
+        m_axis = Text("m", font_size=18, color=GREY_B, slant=ITALIC)
+        m_axis.next_to(gp(N_COLS // 2, -1), DOWN, buff=0.35)
 
         self.play(Create(dots), run_time=2)
-        self.play(Create(col_labels), Create(row_labels), run_time=1)
+        self.play(Create(n_labels), Create(m_labels),
+                  Write(n_axis), Write(m_axis), run_time=1)
         self.wait(0.5)
 
         # ═══════════════════════════════════════════════════
         # Phase 2: Blue contour around m=1 column
+        # Open at top, dotted continuation to n=15+
         # → "M. Morse 1931"
         # ═══════════════════════════════════════════════════
 
-        # m=1 means the first column (col=0) — real-valued functions
-        # Draw a rounded rectangle around the m=1 column:
-        col0_top = grid_pos(0, N_ROWS - 1) + UP * 0.2 + LEFT * 0.15
-        col0_bot = grid_pos(0, 0) + DOWN * 0.2 + RIGHT * 0.15
-        col0_width = 0.5
-        col0_height = (N_ROWS - 1) * DOT_SPACING + 0.5
+        # Solid contour around m=1 (col index 0), rows 1-14:
+        pad = 0.15
+        bot_left = gp(0, 0) + np.array([-pad, -pad, 0])
+        bot_right = gp(0, 0) + np.array([pad, -pad, 0])
+        top_left = gp(0, N_ROWS - 1) + np.array([-pad, pad, 0])
+        top_right = gp(0, N_ROWS - 1) + np.array([pad, pad, 0])
 
-        blue_contour = RoundedRectangle(
-            corner_radius=0.15,
-            width=col0_width,
-            height=col0_height,
-            color='#00A1FF',
-            stroke_width=2.5,
-            fill_opacity=0.08,
-            fill_color='#00A1FF',
+        # Solid sides + bottom:
+        blue_contour = VGroup(
+            Line(bot_left, bot_right, color='#00A1FF', stroke_width=2.5),   # bottom
+            Line(bot_right, top_right, color='#00A1FF', stroke_width=2.5),  # right side
+            Line(bot_left, top_left, color='#00A1FF', stroke_width=2.5),    # left side
         )
-        blue_contour.move_to(grid_pos(0, (N_ROWS - 1) / 2))
+
+        # Dotted continuation above (open top, trailing off):
+        n15_pos = gp(0, N_ROWS) + UP * 0.1  # where n=15 would be
+        dotted_left = DashedLine(
+            top_left, top_left + UP * SP * 1.2,
+            color='#00A1FF', stroke_width=1.5, dash_length=0.06,
+        )
+        dotted_right = DashedLine(
+            top_right, top_right + UP * SP * 1.2,
+            color='#00A1FF', stroke_width=1.5, dash_length=0.06,
+        )
+
+        # Blue dots at n=15 position to suggest continuation:
+        ghost_dot = Dot(n15_pos, radius=DOT_R, color='#00A1FF')
+        ghost_dot.set_opacity(0.4)
+        ellipsis = MathTex(r"\vdots", font_size=16, color='#00A1FF')
+        ellipsis.next_to(n15_pos, UP, buff=0.1)
 
         self.play(Create(blue_contour), run_time=1.5)
+        self.play(Create(dotted_left), Create(dotted_right),
+                  FadeIn(ghost_dot), Write(ellipsis), run_time=1)
 
         # Citation with curvy connector:
         morse_cite = VGroup(
             Text("(a)", font_size=16, color='#00A1FF'),
             Text("M. Morse, 1931", font_size=14, color='#00A1FF'),
-            MathTex(r"\text{Critical points of a function of } n \text{ variables}",
-                    font_size=20, color='#00A1FF'),
-        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        morse_cite.next_to(blue_contour, LEFT, buff=0.6)
-        morse_cite.shift(DOWN * 0.5)
+            MathTex(r"\text{Critical points of a function}", font_size=20, color='#00A1FF'),
+            MathTex(r"\text{of } n \text{ variables}", font_size=20, color='#00A1FF'),
+        ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
+        morse_cite.to_edge(LEFT, buff=0.3)
+        morse_cite.shift(DOWN * 1.0)
 
-        # Curvy connector line:
         connector_morse = CubicBezier(
-            blue_contour.get_left(),
-            blue_contour.get_left() + LEFT * 0.3,
+            blue_contour[2].get_center(),  # left side midpoint
+            blue_contour[2].get_center() + LEFT * 0.4,
             morse_cite.get_right() + RIGHT * 0.3,
             morse_cite.get_right(),
-            color='#00A1FF',
-            stroke_width=1.5,
+            color='#00A1FF', stroke_width=1.5,
         )
 
         self.play(Create(connector_morse), Write(morse_cite), run_time=2)
         self.wait(reading_time("M. Morse 1931 critical points"))
 
         # ═══════════════════════════════════════════════════
-        # Phase 3: Purple line traces upward (snake game)
+        # Phase 3: Purple line along m = 2n boundary
         # → "H. Whitney 1934"
         # ═══════════════════════════════════════════════════
 
-        # The purple line starts at row 0 and grows upward
-        # through m=2n, tracing Whitney's 1934 result:
-        # "f with no singular points" for m >= 2n
+        # m = 2n boundary: for each n, the boundary is at m = 2n.
+        # On our grid: n is row (1-14), m is column (1-10).
+        # m = 2n means column = 2 * row.
+        # Points on the boundary (within grid):
+        # n=1→m=2, n=2→m=4, n=3→m=6, n=4→m=8, n=5→m=10
+        # n≥6 → m=2n > 10, off the grid.
 
-        # Build the snake path: start at (col=1, row=0), go up,
-        # jog right at certain rows (like the storyboard sketch):
-        snake_points = []
-        # Go up through columns 1-2, jogging:
-        for row in range(N_ROWS):
-            col = 1 + (row % 3) * 0.3  # slight jog
-            snake_points.append(grid_pos(col, row))
+        boundary_points = []
+        for n in range(N_ROWS):
+            m_boundary = 2 * (n + 1)  # m = 2n (1-indexed)
+            if m_boundary <= N_COLS:
+                # Weave slightly around the lattice point:
+                jitter = 0.08 * ((-1) ** n)
+                boundary_points.append(gp(m_boundary - 1, n) + np.array([jitter, 0, 0]))
+            else:
+                # Off grid — terminate at the edge
+                boundary_points.append(gp(N_COLS - 1, n) + np.array([SP * 0.3, 0, 0]))
+                break
 
-        purple_snake = VMobject(stroke_color='#f032e6', stroke_width=2.5)
-        purple_snake.set_points_smoothly(snake_points)
+        purple_line = VMobject(stroke_color='#f032e6', stroke_width=2.5)
+        purple_line.set_points_smoothly(boundary_points)
 
-        # Animate it growing:
-        self.play(Create(purple_snake), run_time=3, rate_func=linear)
+        self.play(Create(purple_line), run_time=3, rate_func=linear)
 
         # Citation:
         whitney34_cite = VGroup(
             Text("(b)", font_size=16, color='#f032e6'),
             Text("H. Whitney, 1934", font_size=14, color='#f032e6'),
-            MathTex(r"f \text{ with no singular points, } m = 2n",
-                    font_size=20, color='#f032e6'),
-        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        whitney34_cite.next_to(purple_snake, LEFT, buff=0.3)
-        whitney34_cite.shift(UP * 1.0)
+            MathTex(r"f \text{ with no singular pts}", font_size=20, color='#f032e6'),
+            MathTex(r"m \geq 2n", font_size=22, color='#f032e6'),
+        ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
+        whitney34_cite.to_edge(RIGHT, buff=0.3)
+        whitney34_cite.shift(DOWN * 0.5)
 
         self.play(Write(whitney34_cite), run_time=1.5)
-        self.wait(reading_time("H. Whitney 1934 no singular points"))
+        self.wait(reading_time("H. Whitney 1934 no singular points m >= 2n"))
 
         # ═══════════════════════════════════════════════════
-        # Phase 4: Orange dots appear → "H. Whitney 1944"
+        # Phase 4: Orange dots at m = 2n-1
+        # → "H. Whitney 1944"
         # ═══════════════════════════════════════════════════
 
-        # Orange dots at specific lattice points where
-        # Whitney's 1944 result applies (isolated singular points, m=4n-1):
-        orange_positions = [
-            (3, 2), (4, 3), (5, 4), (6, 5), (7, 3),
-        ]
-
+        # m = 2n-1 (just below the purple boundary):
+        # n=1→m=1, n=2→m=3, n=3→m=5, n=4→m=7, n=5→m=9
         orange_dots = VGroup()
-        for col, row in orange_positions:
-            dot = Dot(grid_pos(col, row), radius=DOT_RADIUS * 2,
-                      color='#FF5C00', fill_opacity=0.9)
-            orange_dots.add(dot)
+        orange_positions = []
+        for n in range(N_ROWS):
+            m_val = 2 * (n + 1) - 1  # m = 2n-1 (1-indexed)
+            if 1 <= m_val <= N_COLS:
+                pos = gp(m_val - 1, n)
+                orange_positions.append(pos)
+                dot = Dot(pos, radius=DOT_R * 2.5, color='#FF5C00', fill_opacity=0.9)
+                orange_dots.add(dot)
 
         self.play(Create(orange_dots), run_time=1.5)
 
@@ -172,11 +205,11 @@ class StoryboardWhitney(Scene):
         whitney44_cite = VGroup(
             Text("(c)", font_size=16, color='#FF5C00'),
             Text("H. Whitney, 1944", font_size=14, color='#FF5C00'),
-            MathTex(r"f \text{ with isolated singular pts, } m = 4n - 1",
-                    font_size=20, color='#FF5C00'),
-        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        whitney44_cite.next_to(orange_dots, LEFT, buff=0.5)
-        whitney44_cite.shift(DOWN * 0.5)
+            MathTex(r"f \text{ with isolated singular pts}", font_size=20, color='#FF5C00'),
+            MathTex(r"m = 4n - 1", font_size=22, color='#FF5C00'),
+        ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
+        whitney44_cite.to_edge(RIGHT, buff=0.3)
+        whitney44_cite.shift(UP * 1.5)
 
         self.play(Write(whitney44_cite), run_time=1.5)
         self.wait(reading_time("H. Whitney 1944 isolated singular points"))
@@ -189,9 +222,9 @@ class StoryboardWhitney(Scene):
             "H. Whitney's Survey of Singularity Theory\n"
             "for Mappings of Euclidean Spaces\n"
             "Whitney 1955, ¶3–8",
-            font_size=22, color=WHITE,
+            font_size=20, color=WHITE,
         )
-        caption.to_edge(UP, buff=0.3)
+        caption.to_edge(UP, buff=0.2)
 
         self.play(FadeIn(caption), run_time=2)
         self.wait(reading_time("Whitney's Survey of Singularity Theory for Mappings"))
