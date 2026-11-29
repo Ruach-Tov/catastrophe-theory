@@ -153,52 +153,48 @@ class StoryboardWhitney(Scene):
         # → "H. Whitney 1934"
         # ═══════════════════════════════════════════════════
 
-        # m = 2n boundary, shifted left by 1 column:
-        # Thread through valleys (midpoints between columns).
-        # For n=1: m=2n=2, boundary between m=1 and m=2 → valley at col 0.5
-        # For n=2: m=2n=4, boundary between m=3 and m=4 → valley at col 2.5
-        # etc.
+        # m = 2n boundary, through valleys between columns.
+        # Slope in grid coords: Δm/Δn = 2, so Δn/Δm = 1/2.
+        # For n=1: m=2, valley at col 1.5
+        # For n=2: m=4, valley at col 3.5
+        # Continue solid line to m=10.5, then dotted to m=11.5.
         boundary_points = []
         last_n_on_grid = 0
         for n in range(N_ROWS):
             m_boundary = 2 * (n + 1)  # m = 2n (1-indexed)
-            valley_col = m_boundary - 1 - 0.5  # 0-indexed col, shifted left by 1, +0.5 = valley
-            if valley_col < N_COLS:
+            valley_col = m_boundary - 1 + 0.5  # 0-indexed col + 0.5 = valley
+            if valley_col <= N_COLS + 0.5:  # extend to m=10.5
                 boundary_points.append(gp(valley_col, n))
                 last_n_on_grid = n
             else:
                 break
 
+        # Ensure the last solid point is at m=10.5:
+        # m=10.5 → col=9.5, n for m=10.5 is n=10.5/2=5.25
+        last_solid = gp(N_COLS - 0.5, (N_COLS + 0.5) / 2 - 1)
+        if boundary_points[-1][0] < last_solid[0]:
+            boundary_points.append(last_solid)
+
         purple_line = VMobject(stroke_color='#f032e6', stroke_width=2.5)
         purple_line.set_points_smoothly(boundary_points)
 
-        # Dotted extension: continue straight out to m=11+ on the right:
-        last_pt = boundary_points[-1]
-        exit_pt = gp(N_COLS + 0.5, last_n_on_grid)  # beyond the grid
+        # Dotted extension: same slope (1/2) from m=10.5 to m=11.5:
+        # Δm=1 → Δn=0.5 in the slope
+        dotted_start = boundary_points[-1]
+        dotted_end = dotted_start + np.array([SP * 1.0, SP * 0.5, 0])  # 1 col right, 0.5 row up
         dotted_exit = DashedLine(
-            last_pt, exit_pt,
+            dotted_start, dotted_end,
             color='#f032e6', stroke_width=1.5, dash_length=0.06,
         )
 
         # Purple shaded background: to the RIGHT of the boundary (m >= 2n):
-        # Polygon: boundary line → right edge → along top → back
-        bg_right = []
-        for pt in boundary_points:
-            bg_right.append(pt)
-        # Continue along right edge up to top:
-        bg_right.append(gp(N_COLS + 0.3, last_n_on_grid))  # right of last boundary point
-        bg_right.append(gp(N_COLS + 0.3, N_ROWS - 0.5))    # top-right corner
-        # Along top to where the boundary would be at high n:
-        bg_right.append(gp(N_COLS + 0.3, N_ROWS + 0.3))     # above top-right
-        # Close back through the upper boundary extrapolation:
-        # At high n, m=2n >> 10, so the entire top of the grid is purple
-        bg_right.append(gp(boundary_points[0][0] - ox, N_ROWS + 0.3))
-        # This is getting complex — simpler: just fill the right half
-        
-        # Simpler polygon: right of boundary + right edge + top + close
         poly_pts = list(boundary_points)
-        poly_pts.append(gp(N_COLS + 0.3, last_n_on_grid))
+        # Right edge at the boundary's last height:
+        last_bp = boundary_points[-1]
+        poly_pts.append(np.array([gp(N_COLS + 0.3, 0)[0], last_bp[1], 0]))
+        # Down to bottom-right:
         poly_pts.append(gp(N_COLS + 0.3, -0.3))
+        # Back to boundary start:
         poly_pts.append(boundary_points[0])
 
         purple_bg = Polygon(
