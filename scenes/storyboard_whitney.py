@@ -157,9 +157,9 @@ class StoryboardWhitney(Scene):
         # Meanders between lattice points following grid lines.
         # Points are in (m, n) coordinates (1-indexed):
         stair_coords = [
-            (1.5, 0), (1.5, 1.5), (3.5, 1.5), (3.5, 2.5),
-            (5.5, 2.5), (5.5, 3.5), (7.5, 3.5), (7.5, 4.5),
-            (9.5, 4.5), (9.5, 5.5),
+            (1.5, -1), (1.5, 0.5), (3.5, 0.5), (3.5, 1.5),
+            (5.5, 1.5), (5.5, 2.5), (7.5, 2.5), (7.5, 3.5),
+            (9.5, 3.5), (9.5, 4.5),
         ]
         # Convert to grid positions (0-indexed columns and rows):
         boundary_points = [gp(m - 1, n) for m, n in stair_coords]
@@ -170,7 +170,7 @@ class StoryboardWhitney(Scene):
         # Solid line ends at (9.5, 5.5) = m=10.5 on grid.
         # Dotted extension continues the staircase pattern to (11.5, 5.5):
         dotted_start = boundary_points[-1]
-        dotted_end = gp(11.5 - 1, 5.5)  # m=11.5
+        dotted_end = gp(11.5 - 1, 4.5)  # m=11.5, n=4.5
         dotted_exit = DashedLine(
             dotted_start, dotted_end,
             color='#f032e6', stroke_width=1.5, dash_length=0.06,
