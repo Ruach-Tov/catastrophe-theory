@@ -194,17 +194,32 @@ class StoryboardWhitney(Scene):
         self.play(Create(purple_line), run_time=3, rate_func=linear)
         self.play(Create(dotted_exit), run_time=0.5)
 
-        # Citation:
+        # Citation — positioned near the purple region, visually grouped:
         whitney34_cite = VGroup(
             Text("(b)", font_size=16, color='#f032e6'),
             Text("H. Whitney, 1934", font_size=14, color='#f032e6'),
             MathTex(r"f \text{ with no singular pts}", font_size=20, color='#f032e6'),
             MathTex(r"m \geq 2n", font_size=22, color='#f032e6'),
         ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
-        whitney34_cite.to_edge(RIGHT, buff=0.3)
-        whitney34_cite.shift(DOWN * 0.5)
+        # Place it lower and closer to the lattice edge:
+        whitney34_cite.next_to(gp(N_COLS + 0.5, 1), RIGHT, buff=0.3)
 
-        self.play(Write(whitney34_cite), run_time=1.5)
+        # Curly brace connecting the purple region to the citation:
+        brace_top = gp(N_COLS - 0.3, 4)   # top of the brace (near top of purple region on grid)
+        brace_bot = gp(N_COLS - 0.3, 0)    # bottom of the brace
+        brace = BraceBetweenPoints(brace_top, brace_bot, direction=RIGHT,
+                                    color='#f032e6', buff=0.05)
+        brace.set_stroke(width=1.5)
+
+        # Connecting line from brace tip to citation:
+        brace_tip = brace.get_tip()
+        connector = Line(
+            brace_tip, whitney34_cite.get_left(),
+            color='#f032e6', stroke_width=1.5,
+        )
+
+        self.play(Create(brace), run_time=0.5)
+        self.play(Create(connector), Write(whitney34_cite), run_time=1.5)
         self.wait(reading_time("H. Whitney 1934 no singular points m >= 2n"))
 
         # ═══════════════════════════════════════════════════
