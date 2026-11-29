@@ -204,7 +204,8 @@ class StoryboardWhitney(Scene):
         )
 
         self.play(FadeIn(purple_bg), run_time=0.5)
-        self.play(Create(purple_line), Create(dotted_exit), run_time=3, rate_func=linear)
+        self.play(Create(purple_line), run_time=3, rate_func=linear)
+        self.play(Create(dotted_exit), run_time=0.5)
 
         # Citation:
         whitney34_cite = VGroup(
@@ -243,7 +244,7 @@ class StoryboardWhitney(Scene):
             Text("(c)", font_size=16, color='#FF5C00'),
             Text("H. Whitney, 1944", font_size=14, color='#FF5C00'),
             MathTex(r"f \text{ with isolated singular pts}", font_size=20, color='#FF5C00'),
-            MathTex(r"m = 4n - 1", font_size=22, color='#FF5C00'),
+            MathTex(r"m = 2n - 1", font_size=22, color='#FF5C00'),
         ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
         whitney44_cite.to_edge(RIGHT, buff=0.3)
         whitney44_cite.shift(UP * 1.5)
