@@ -153,49 +153,36 @@ class StoryboardWhitney(Scene):
         # → "H. Whitney 1934"
         # ═══════════════════════════════════════════════════
 
-        # m = 2n boundary, through valleys between columns.
-        # Slope in grid coords: Δm/Δn = 2, so Δn/Δm = 1/2.
-        # For n=1: m=2, valley at col 1.5
-        # For n=2: m=4, valley at col 3.5
-        # Continue solid line to m=10.5, then dotted to m=11.5.
-        boundary_points = []
-        last_n_on_grid = 0
-        for n in range(N_ROWS):
-            m_boundary = 2 * (n + 1)  # m = 2n (1-indexed)
-            valley_col = m_boundary - 1 + 0.5  # 0-indexed col + 0.5 = valley
-            if valley_col <= N_COLS + 0.5:  # extend to m=10.5
-                boundary_points.append(gp(valley_col, n))
-                last_n_on_grid = n
-            else:
-                break
-
-        # Ensure the last solid point is at m=10.5:
-        # m=10.5 → col=9.5, n for m=10.5 is n=10.5/2=5.25
-        last_solid = gp(N_COLS - 0.5, (N_COLS + 0.5) / 2 - 1)
-        if boundary_points[-1][0] < last_solid[0]:
-            boundary_points.append(last_solid)
+        # m = 2n boundary as a STAIRCASE "surrogate grid line":
+        # Meanders between lattice points following grid lines.
+        # Points are in (m, n) coordinates (1-indexed):
+        stair_coords = [
+            (1.5, 0), (1.5, 1.5), (3.5, 1.5), (3.5, 2.5),
+            (5.5, 2.5), (5.5, 3.5), (7.5, 3.5), (7.5, 4.5),
+            (9.5, 4.5), (9.5, 5.5),
+        ]
+        # Convert to grid positions (0-indexed columns and rows):
+        boundary_points = [gp(m - 1, n) for m, n in stair_coords]
 
         purple_line = VMobject(stroke_color='#f032e6', stroke_width=2.5)
-        purple_line.set_points_smoothly(boundary_points)
+        purple_line.set_points_as_corners(boundary_points)
 
-        # Dotted extension: same slope (1/2) from m=10.5 to m=11.5:
-        # Δm=1 → Δn=0.5 in the slope
+        # Solid line ends at (9.5, 5.5) = m=10.5 on grid.
+        # Dotted extension continues the staircase pattern to (11.5, 5.5):
         dotted_start = boundary_points[-1]
-        dotted_end = dotted_start + np.array([SP * 1.0, SP * 0.5, 0])  # 1 col right, 0.5 row up
+        dotted_end = gp(11.5 - 1, 5.5)  # m=11.5
         dotted_exit = DashedLine(
             dotted_start, dotted_end,
             color='#f032e6', stroke_width=1.5, dash_length=0.06,
         )
 
-        # Purple shaded background: to the RIGHT of the boundary (m >= 2n):
+        # Purple shaded background: to the RIGHT of the staircase (m >= 2n):
         poly_pts = list(boundary_points)
-        # Right edge at the boundary's last height:
+        # From last staircase point, go right to edge, then down, then back:
         last_bp = boundary_points[-1]
-        poly_pts.append(np.array([gp(N_COLS + 0.3, 0)[0], last_bp[1], 0]))
-        # Down to bottom-right:
-        poly_pts.append(gp(N_COLS + 0.3, -0.3))
-        # Back to boundary start:
-        poly_pts.append(boundary_points[0])
+        poly_pts.append(np.array([gp(N_COLS + 0.3, 0)[0], last_bp[1], 0]))  # right at same height
+        poly_pts.append(gp(N_COLS + 0.3, -0.3))  # bottom-right
+        poly_pts.append(boundary_points[0])  # back to start
 
         purple_bg = Polygon(
             *poly_pts,
