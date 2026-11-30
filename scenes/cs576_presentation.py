@@ -64,64 +64,26 @@ class CS576Presentation(Scene):
         self.play(FadeOut(title2), run_time=1)
 
         # ═══════════════════════════════════════════════════
-        # SECTION 2: Keyfob Waterfall
-        # (placeholder — will insert actual waterfall image)
+        # SECTION 2: Keyfob Waterfall — actual SDR capture
         # ═══════════════════════════════════════════════════
 
-        waterfall_label = Text("Frequency Waterfall — Keyfob FSK Signal",
-                               font_size=24, color='#00A1FF')
-        waterfall_label.to_edge(UP, buff=0.5)
-        self.play(Write(waterfall_label), run_time=1)
-
-        # Placeholder: generate a simple FSK waterfall visualization
-        # Two horizontal frequency lines (like TTL logic trace):
-        axes = Axes(
-            x_range=[0, 10, 1], y_range=[-1.5, 1.5, 0.5],
-            x_length=10, y_length=4,
-            axis_config={"include_tip": False, "stroke_width": 1, "stroke_color": GREY_D},
-        )
-        axes.shift(DOWN * 0.3)
+        # Show the actual keyfob SAW transient spectrogram:
+        MODULATION = '/home/heath/Ruach-Tov/research/Modulation/datasets'
         
-        x_label = Text("time →", font_size=14, color=GREY).next_to(axes, DOWN)
-        y_label = Text("freq", font_size=14, color=GREY).next_to(axes, LEFT)
-
-        # FSK: switching between two frequencies
-        np.random.seed(42)
-        bits = np.random.randint(0, 2, 40)
+        waterfall_img = ImageMobject(f'{MODULATION}/farmstead_keyfob_saw_transient.png')
+        waterfall_img.scale_to_fit_width(13)
         
-        fsk_points_high = []
-        fsk_points_low = []
-        for i, bit in enumerate(bits):
-            t0 = i * 0.25
-            t1 = (i + 1) * 0.25
-            if bit == 1:
-                fsk_points_high.extend([axes.c2p(t0, 0.8), axes.c2p(t1, 0.8)])
-                fsk_points_low.extend([axes.c2p(t0, -0.8), axes.c2p(t0, -0.8)])
-            else:
-                fsk_points_high.extend([axes.c2p(t0, 0.8), axes.c2p(t0, 0.8)])
-                fsk_points_low.extend([axes.c2p(t0, -0.8), axes.c2p(t1, -0.8)])
+        self.play(FadeIn(waterfall_img), run_time=1.5)
+        self.wait(6)  # voice-over: "$35 USB SDR, frequency waterfall, FSK chips..."
 
-        # Draw as bright segments:
-        for points, color in [(fsk_points_high, '#FF5C00'), (fsk_points_low, '#00A1FF')]:
-            for j in range(0, len(points) - 1, 2):
-                seg = Line(points[j], points[j+1], color=color, stroke_width=3, stroke_opacity=0.8)
-                self.add(seg)
+        # Fade to the burst structure view:
+        burst_img = ImageMobject(f'{MODULATION}/farmstead_keyfob_burst_structure.png')
+        burst_img.scale_to_fit_width(13)
+        
+        self.play(FadeOut(waterfall_img), FadeIn(burst_img), run_time=1.5)
+        self.wait(4)  # voice-over: "This signal is digital"
 
-        self.play(Create(axes), Write(x_label), Write(y_label), run_time=1)
-        
-        freq_high = Text("f₁", font_size=16, color='#FF5C00').next_to(axes.c2p(0, 0.8), LEFT)
-        freq_low = Text("f₂", font_size=16, color='#00A1FF').next_to(axes.c2p(0, -0.8), LEFT)
-        self.play(Write(freq_high), Write(freq_low))
-        
-        caption = Text("$35 USB Software Defined Radio — digital FSK keyfob signal",
-                       font_size=16, color=GREY)
-        caption.to_edge(DOWN, buff=0.3)
-        self.play(Write(caption))
-        
-        self.wait(6)  # voice-over about keyfob
-
-        # Fade waterfall:
-        self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
+        self.play(FadeOut(burst_img), run_time=1)
 
         # ═══════════════════════════════════════════════════
         # SECTION 3: FSK/FM UMAP Embedding
