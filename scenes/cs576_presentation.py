@@ -125,57 +125,56 @@ class CS576Presentation(Scene):
 
         # ═══════════════════════════════════════════════════
         # SECTION 3: FSK/FM UMAP Embedding
-        # (placeholder — will insert actual UMAP plot image)
         # ═══════════════════════════════════════════════════
 
-        umap_title = Text("FSK/FM UMAP Embedding — 8 Modulation Classes",
-                          font_size=24, color=WHITE)
-        umap_title.to_edge(UP, buff=0.3)
-        self.play(Write(umap_title), run_time=1)
+        # Show the 8-class UMAP embedding:
+        PLOTS = '/home/heath/Ruach-Tov/research/Modulation/datasets'
         
-        # Placeholder text for where the UMAP plot will be:
-        placeholder = Text("[UMAP 8-class embedding\nwith keyfob samples projecting]",
-                          font_size=20, color=GREY_D)
-        self.play(FadeIn(placeholder))
+        umap_img = ImageMobject(f'{PLOTS}/fsk_fm_10seeds_5x2.png')
+        umap_img.scale_to_fit_width(13)
         
-        self.wait(15)  # voice-over about UMAP embedding, keyfob projection, spoiler
+        self.play(FadeIn(umap_img), run_time=1.5)
+        self.wait(8)  # voice-over about UMAP embedding, clusters, keyfob
 
-        self.play(FadeOut(umap_title), FadeOut(placeholder), run_time=1)
+        # Transition: fade to the 6-panel Jacobian analysis:
+        jac_img = ImageMobject(f'{PLOTS}/fsk_fm_jacobian_6panel.png')
+        jac_img.scale_to_fit_width(13)
+        
+        self.play(FadeOut(umap_img), run_time=1)
+        self.play(FadeIn(jac_img), run_time=1.5)
+        self.wait(8)  # voice-over about Jacobian, spoiler about UMAP limitations
+
+        self.play(FadeOut(jac_img), run_time=1)
 
         # ═══════════════════════════════════════════════════
         # SECTION 4: Cube vs Open Box — the key result
-        # (placeholder — will insert actual comparison image)
         # ═══════════════════════════════════════════════════
 
-        result_title = Text("Key Result: Topology Determines Projection Quality",
-                           font_size=26, color=WHITE)
-        result_title.to_edge(UP, buff=0.3)
-        self.play(Write(result_title), run_time=1.5)
+        SNOCONE = f'{PLOTS}/snocone'
 
-        # Placeholder:
-        placeholder2 = Text("[2×4 panel: Closed Cube vs Open Box\n"
-                           "face colors | ∂u₀/∂xₖ | ∂u₁/∂xₖ | κ(G)]",
-                           font_size=18, color=GREY_D)
-        self.play(FadeIn(placeholder2))
+        cube_box_img = ImageMobject(f'{SNOCONE}/cube_vs_openbox_directions.png')
+        cube_box_img.scale_to_fit_width(13)
+        
+        self.play(FadeIn(cube_box_img), run_time=1.5)
 
         caption2 = Text("Smooth mappings have smooth heatmaps of principal components.\n"
                         "The heatmap derives from our approximate discrete Jacobian J_Δ.",
                         font_size=16, color=YELLOW)
-        caption2.to_edge(DOWN, buff=0.3)
+        caption2.to_edge(DOWN, buff=0.2)
         self.play(Write(caption2))
-
+        
         self.wait(10)  # voice-over about key result
 
-        # Final fade:
-        self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=2)
+        # Transition to entropy histograms:
+        self.play(FadeOut(caption2), run_time=0.5)
         
-        # ═══════════════════════════════════════════════════
-        # END CARD
-        # ═══════════════════════════════════════════════════
+        entropy_img = ImageMobject(f'{SNOCONE}/cube_vs_openbox_entropy_histograms.png')
+        entropy_img.scale_to_fit_width(13)
         
-        end1 = Text("Thank you", font_size=36, color=WHITE)
-        end2 = Text("CS576 — Fall 2026", font_size=20, color=GREY)
-        end2.next_to(end1, DOWN, buff=0.3)
+        self.play(FadeOut(cube_box_img), FadeIn(entropy_img), run_time=1.5)
+        self.wait(8)  # voice-over about entropy separation
+
+        self.play(FadeOut(entropy_img), run_time=1)
         
-        self.play(Write(end1), FadeIn(end2), run_time=1.5)
-        self.wait(3)
+        # Presentation continues from here — more sections TBD
+        self.wait(2)
