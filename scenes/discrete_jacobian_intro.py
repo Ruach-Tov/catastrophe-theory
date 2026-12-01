@@ -57,11 +57,13 @@ class DiscreteJacobian(Scene):
         self.wait(3)
 
         # === Annotation: what J_Δ gives us ===
-        annotation = code_block([
-            ("J_Δ is a (2 × n_features) matrix at each point", {'color': GREY_B, 'font': 'sans-serif'}),
-            ("It tells us: how does UMAP respond", {'color': WHITE, 'font': 'sans-serif'}),
-            ("to changes in each feature dimension?", {'color': WHITE, 'font': 'sans-serif'}),
-        ], font_size=18, x_left=-3.2, y_top=code_group.get_bottom()[1] - 0.5)
+        annotation = VGroup(
+            MathTex(r"J_\Delta", r"\text{ is a }", r"(2 \times n_\text{features})",
+                    r"\text{ matrix at each point}", font_size=28, color=GREY_B),
+            Text("It tells us: how does UMAP respond", font_size=18, color=WHITE, font='sans-serif'),
+            Text("to changes in each feature dimension?", font_size=18, color=WHITE, font='sans-serif'),
+        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        annotation.next_to(code_group, DOWN, buff=0.5, aligned_edge=LEFT)
 
         self.play(FadeIn(annotation), run_time=1)
         self.wait(reading_time("J delta is a 2 by n features matrix at each point "
@@ -70,7 +72,10 @@ class DiscreteJacobian(Scene):
         self.play(FadeOut(code_group), FadeOut(annotation), run_time=1)
 
         # === Metric tensor G ===
-        metric_title = Text("From J_Δ we derive the metric tensor:", font_size=22, color=WHITE)
+        metric_title = MathTex(
+            r"\text{From } J_\Delta \text{ we derive the metric tensor:}",
+            font_size=36, color=WHITE,
+        )
         metric_eq = MathTex(r"G = J_\Delta^T \, J_\Delta", font_size=44, color='#00A1FF')
         metric_title.move_to(UP * 1.5)
         metric_eq.next_to(metric_title, DOWN, buff=0.5)
