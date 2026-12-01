@@ -47,16 +47,23 @@ class CubeBoxPost(Scene):
         self.wait(25)
         self.play(FadeOut(dirs_img), run_time=1)
 
-        # === Entropy Heatmap — open box bottom row ===
-        entropy_map = ImageMobject(f'{SNOCONE}/openbox_directional_entropy.png')
-        entropy_map.scale_to_fit_width(13)
-        self.play(FadeIn(entropy_map), run_time=1.5)
-        self.wait(10)
-        self.play(FadeOut(entropy_map), run_time=1)
+        # === Entropy Heatmaps — cube then box (side by side layout) ===
+        # Show both cube and box entropy heatmaps first:
+        cube_entropy = ImageMobject(f'{SNOCONE}/rubiks_cube_directional_entropy.png')
+        cube_entropy.scale_to_fit_width(13)
+        self.play(FadeIn(cube_entropy), run_time=1.5)
+        self.wait(12)  # half the time on heatmaps
 
-        # === Entropy Histograms (25s) ===
+        # Cross-fade to the open box entropy:
+        box_entropy = ImageMobject(f'{SNOCONE}/openbox_directional_entropy.png')
+        box_entropy.scale_to_fit_width(13)
+        self.play(FadeOut(cube_entropy), FadeIn(box_entropy), run_time=1.5)
+        self.wait(12)
+        self.play(FadeOut(box_entropy), run_time=1)
+
+        # === Entropy Histograms — same layout, linger 1s longer ===
         hist_img = ImageMobject(f'{SNOCONE}/cube_vs_openbox_entropy_histograms.png')
         hist_img.scale_to_fit_width(13)
         self.play(FadeIn(hist_img), run_time=1.5)
-        self.wait(25)
+        self.wait(26)  # 25 + 1 extra to glance at means
         self.play(FadeOut(hist_img), run_time=1.5)
