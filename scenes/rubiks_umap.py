@@ -1,14 +1,19 @@
-"""RubiksUMAP — the topology-is-destiny animation (Heath, 2026-11-30).
+"""RubiksUMAP — the topology-is-destiny animation (Heath, 2026-11-30; v2 12-01).
+
+v2 (Heath's redesign after v1 hang): SOLID cube/box spin — 6 colored faces
+as cheap Square mobjects — then DISSOLVE into the point cloud at rest.
+Clouds are PMobject (single mobject holding all points): no per-Dot3D
+overhead, which is what hung v1 (12k Dot3D mobjects).
 
 2x2 progressive reveal:
-  UL: Rubik's-colored cube cloud fades in, spins, stops at projection orientation
-  UR: its UMAP(3D->2D) — the MARBLED disc (closed surface: no flat embedding)
-  LL: open box (white face removed) fades in, spins, stops
-  LR: its UMAP — the clean CROSS unfolding (disc topology: isometric flattening)
+  UL: solid Rubik cube fades in, tumbles, stops -> dissolves to point cloud
+  UR: its UMAP(3D->2D) — the MARBLED disc
+  LL: solid open box (no white face) same ritual
+  LR: its UMAP — the clean CROSS unfolding
 
-Composition: construct logic lives in segment functions taking (scene) —
-spliceable under whatever segment/playlist protocol lands with Mavchin.
-Data: research/Modulation/datasets/snocone/ (sprout-seeded, reproducible).
+Standalone Scene per the video-concat segment protocol (Mavchin):
+entry=blank/black, exit=2x2 held frame, ~25s.
+  manim -pql scenes/rubiks_umap.py RubiksUMAP
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,7 +29,10 @@ from pathlib import Path
 DATA = Path.home() / 'Ruach-Tov/research/Modulation/datasets/snocone'
 RUBIK = {'white': '#f8f8f4', 'yellow': '#ffd500', 'red': '#c41e3a',
          'orange': '#ff5800', 'blue': '#0051ba', 'green': '#009e60'}
-N_SHOW = 3000          # subsample for render weight (12k full is heavy; Merkle helps)
+# face -> (axis, sign) per rubiks_cube_meta.json scheme:
+FACES = {'white': (2, +1), 'yellow': (2, -1), 'red': (0, +1),
+         'orange': (0, -1), 'blue': (1, +1), 'green': (1, -1)}
+N_SHOW = 3000
 
 
 def _load(name, colors_name, rng):
@@ -35,63 +43,71 @@ def _load(name, colors_name, rng):
     return X[idx], [C[i] for i in idx], E[idx]
 
 
-def _cloud3d(X, cols, scale, origin):
-    """Point cloud as Dot3D group, centered at origin (a 3D anchor point)."""
-    Xc = (X - X.mean(0)) * scale
-    return VGroup(*[
-        Dot3D(point=origin + Xc[i], radius=0.018, color=cols[i])
-        for i in range(len(Xc))])
+def solid_cube(side, origin, skip=()):
+    """Six colored faces as filled Squares — cheap to animate."""
+    g = VGroup()
+    for color, (ax, sg) in FACES.items():
+        if color in skip:
+            continue
+        sq = Square(side_length=side, fill_color=RUBIK[color],
+                    fill_opacity=1.0, stroke_width=0.5, stroke_color=GREY_D)
+        if ax == 0:
+            sq.rotate(PI / 2, axis=UP)
+        elif ax == 1:
+            sq.rotate(PI / 2, axis=RIGHT)
+        sq.shift(origin + np.eye(3)[ax] * sg * side / 2)
+        g.add(sq)
+    return g
 
 
-def _cloud2d(E, cols, scale, origin):
-    Ec = (E - E.mean(0)) * scale
-    return VGroup(*[
-        Dot(point=origin + np.array([*Ec[i], 0]), radius=0.016, color=cols[i])
-        for i in range(len(Ec))])
+def pcloud(points3d, cols, scale, origin, flat=False):
+    """ONE PMobject carrying all points (v1 hang fix)."""
+    P = (points3d - points3d.mean(0)) * scale
+    if flat:
+        P = np.column_stack([P[:, 0], P[:, 1], np.zeros(len(P))])
+    pm = PMobject(stroke_width=3)
+    pm.add_points(P + origin, color=WHITE)
+    pm.rgbas = np.array([color_to_rgba(RUBIK[c]) for c in cols])
+    return pm
 
 
 def segment_rubiks_umap(scene):
-    """The full 2x2 reveal. ENTRY: blank frame, 3D camera phi=70, theta=-45.
-    EXIT: four panels on screen (persist for the closing beat)."""
-    rng = np.random.default_rng(1163890791)        # sprout[0] — display subsample
+    rng = np.random.default_rng(1163890791)
     Xc, Cc, Ec = _load('rubiks_cube', 'rubiks_cube_colors', rng)
     Xb, Cb, Eb = _load('openbox', 'openbox_colors', rng)
 
-    UL, UR = np.array([-3.2, 2.0, 0]), np.array([3.2, 2.0, 0])
-    LL, LR = np.array([-3.2, -2.0, 0]), np.array([3.2, -2.0, 0])
-    S3, S2 = 0.022, 0.11
+    # 3D anchors separated along world-Z (screen-vertical at phi=70);
+    # 2D anchors in screen space (fixed-in-frame).
+    UL, UR = np.array([-3.0, 0.0, 1.9]), np.array([3.4, 2.1, 0])
+    LL, LR = np.array([-3.0, 0.0, -1.9]), np.array([3.4, -1.9, 0])
+    SIDE, S3, S2 = 2.2, 0.022, 0.12
+    AXIS = np.array([0.3, 0.2, 1.0])
 
-    cube = _cloud3d(Xc, Cc, S3, UL)
-    box  = _cloud3d(Xb, Cb, S3, LL)
-    em_cube = _cloud2d(Ec, Cc, S2, UR)
-    em_box  = _cloud2d(Eb, Cb, S2, LR)
+    for (orig3, orig2, X, C, E, skip) in (
+            (UL, UR, Xc, Cc, Ec, ()),
+            (LL, LR, Xb, Cb, Eb, ('white',))):
+        solid = solid_cube(SIDE, orig3, skip=skip)
+        cloud = pcloud(X, C, S3, orig3)
+        em = pcloud(E, C, S2, orig2, flat=True)
+        # fade in solid, tumble, settle:
+        scene.play(FadeIn(solid, run_time=1.2))
+        scene.play(Rotate(solid, angle=2 * PI, axis=AXIS, about_point=orig3,
+                          run_time=3.5, rate_func=rate_functions.ease_in_out_sine))
+        scene.wait(0.3)
+        # dissolve solid -> point cloud (Heath's design):
+        scene.play(FadeOut(solid, run_time=0.8), FadeIn(cloud, run_time=1.2))
+        # projection beam -> embedding materializes.
+        # Embeddings are FIXED-IN-FRAME (screen space): the 3D camera at
+        # phi=70 would otherwise render the z=0 discs obliquely and the
+        # quadrants would collide (v2 render showed exactly that).
+        scene.add_fixed_in_frame_mobjects(em)
+        em.set_opacity(0)
+        beam = Line(orig3, orig2, stroke_width=2, color=GREY_B)
+        scene.play(Create(beam, run_time=0.5))
+        scene.play(em.animate.set_opacity(1), run_time=2.0)
+        scene.play(FadeOut(beam, run_time=0.4))
+        scene.wait(0.4)
 
-    # ── UL: cube fades in, spins, stops at canonical orientation ──
-    scene.play(FadeIn(cube, run_time=1.5))
-    scene.play(Rotate(cube, angle=2*PI, axis=np.array([0.3, 0.2, 1.0]),
-                      about_point=UL, run_time=4, rate_func=rate_functions.ease_in_out_sine))
-    scene.wait(0.4)
-
-    # ── UR: "projection" sweep — a translucent plane sweeps the cube, embedding forms ──
-    beam = Line(UL, UR, stroke_width=2, color=GREY_B)
-    scene.play(Create(beam, run_time=0.6))
-    scene.play(FadeIn(em_cube, lag_ratio=0.002, run_time=2.5))
-    scene.play(FadeOut(beam, run_time=0.4))
-    scene.wait(0.6)
-
-    # ── LL: open box fades in, spins, stops ──
-    scene.play(FadeIn(box, run_time=1.5))
-    scene.play(Rotate(box, angle=2*PI, axis=np.array([0.3, 0.2, 1.0]),
-                      about_point=LL, run_time=4, rate_func=rate_functions.ease_in_out_sine))
-    scene.wait(0.4)
-
-    # ── LR: its projection — the cross unfolds ──
-    beam2 = Line(LL, LR, stroke_width=2, color=GREY_B)
-    scene.play(Create(beam2, run_time=0.6))
-    scene.play(FadeIn(em_box, lag_ratio=0.002, run_time=2.5))
-    scene.play(FadeOut(beam2, run_time=0.4))
-
-    # closing beat: the contrast sits on screen
     scene.wait(reading_time('marbled chaos above; the clean unfolding below — '
                             'one face removed is the only difference'))
 
