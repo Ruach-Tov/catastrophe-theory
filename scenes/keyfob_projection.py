@@ -32,6 +32,20 @@ class KeyfobProjection(Scene):
     def construct(self):
         DATA = '/home/heath/Ruach-Tov/research/Modulation/datasets'
         
+        # === Keyfob Waterfall — actual SDR capture ===
+        waterfall_img = ImageMobject(f'{DATA}/farmstead_keyfob_saw_transient.png')
+        waterfall_img.scale_to_fit_width(13)
+        self.play(FadeIn(waterfall_img), run_time=1.5)
+        self.wait(6)
+
+        burst_img = ImageMobject(f'{DATA}/farmstead_keyfob_burst_structure.png')
+        burst_img.scale_to_fit_width(13)
+        self.play(FadeOut(waterfall_img), FadeIn(burst_img), run_time=1.5)
+        self.wait(4)
+        self.play(FadeOut(burst_img), run_time=1)
+
+        # === Seed=42 FSK/FM embedding ===
+        
         # Load coordinates:
         with open(f'{DATA}/keyfob_umap_coords.json') as f:
             coords = json.load(f)

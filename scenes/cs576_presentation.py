@@ -63,28 +63,6 @@ class CS576Presentation(Scene):
 
         self.play(FadeOut(title2), run_time=1)
 
-        # ===================================================
-        # SECTION 2: Keyfob Waterfall -- actual SDR capture
-        # ===================================================
-
-        # Show the actual keyfob SAW transient spectrogram:
-        MODULATION = '/home/heath/Ruach-Tov/research/Modulation/datasets'
-        
-        waterfall_img = ImageMobject(f'{MODULATION}/farmstead_keyfob_saw_transient.png')
-        waterfall_img.scale_to_fit_width(13)
-        
-        self.play(FadeIn(waterfall_img), run_time=1.5)
-        self.wait(6)  # voice-over: "$35 USB SDR, frequency waterfall, FSK chips..."
-
-        # Fade to the burst structure view:
-        burst_img = ImageMobject(f'{MODULATION}/farmstead_keyfob_burst_structure.png')
-        burst_img.scale_to_fit_width(13)
-        
-        self.play(FadeOut(waterfall_img), FadeIn(burst_img), run_time=1.5)
-        self.wait(4)  # voice-over: "This signal is digital"
-
-        self.play(FadeOut(burst_img), run_time=1)
-
         # SECTION 3: Pipeline diagram -- PCA swaps to UMAP
 
         PLOTS = '/home/heath/Ruach-Tov/research/Modulation/datasets'
