@@ -92,14 +92,9 @@ class MethodsBRoll(Scene):
         # mavchin renders for FSK/FM — on the SAME eight embeddings.
         # Teal = coherent dominant axis among neighbors; rose = incoherent
         # (the marbling/branch-cut signature). Panels crossfade in place.
-        # Canonical house ENTROPY_SPECTRUM (Mavchin, blue-orange colorblind-
-        # safe; banded with snap discontinuities — matches cube_box_entropy.py
-        # and the FSK/FM renders exactly):
-        ENTROPY_SPECTRUM = [
-            (0.000, '#00A1FF'), (0.139, '#00A1FF'),
-            (0.140, '#999999'), (0.404, '#999999'),
-            (0.470, '#CC8855'), (0.735, '#CC8855'),
-            (1.000, '#FF5C00')]
+        # Canonical house spectrum — single source of truth in ruach_manim
+        # (Mavchin's 244894a; defaults to BLUE_GREY_ORANGE_SPECTRUM):
+        from ruach_manim import ENTROPY_SPECTRUM
 
         def entropy_rgba(h):
             import numpy as _np
