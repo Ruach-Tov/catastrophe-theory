@@ -81,33 +81,49 @@ class PCAvsUMAPReveal(Scene):
         )
         self.play(umap_header.animate.move_to(UP * 3), run_time=0.8)
         
-        # Progressive truth, one block at a time:
+        # Progressive truth, blocks appear then brace connects them:
         block1 = VGroup(
-            Text("At its core:", font_size=18, color=GREY_B),
-            Text("A spring model", font_size=28, color=WHITE),
-            Text("with units in bits for distance", font_size=20, color=GREY_B),
+            Text("At its core:", font_size=16, color=GREY_B),
+            Text("A spring model", font_size=26, color=WHITE),
+            Text("with units in bits for distance", font_size=18, color=GREY_B),
         ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        block1.move_to(UP * 1.2 + LEFT * 2)
+        block1.move_to(UP * 1.5 + LEFT * 2)
         
         self.play(FadeIn(block1), run_time=1)
         self.wait(2)
         
         block2 = VGroup(
-            Text("Optimized by:", font_size=18, color=GREY_B),
-            Text("Stochastic gradient descent", font_size=24, color=WHITE),
-            Text("(a form of simulated annealing)", font_size=18, color=GREY),
+            Text("Optimized by:", font_size=16, color=GREY_B),
+            Text("Stochastic gradient descent", font_size=22, color=WHITE),
         ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        block2.next_to(block1, DOWN, buff=0.4, aligned_edge=LEFT)
+        block2.next_to(block1, DOWN, buff=0.35, aligned_edge=LEFT)
         
         self.play(FadeIn(block2), run_time=1)
+        self.wait(1)
+        
+        # Curly brace connecting block1 + block2 → "simulated annealing":
+        brace_top = block1.get_right() + RIGHT * 0.2
+        brace_bot = block2.get_right() + RIGHT * 0.2
+        # Use the midpoints on the right side:
+        brace = BraceBetweenPoints(
+            np.array([block1.get_right()[0] + 0.15, block1.get_top()[1], 0]),
+            np.array([block2.get_right()[0] + 0.15, block2.get_bottom()[1], 0]),
+            direction=RIGHT, color=GREY_B, buff=0.1,
+        )
+        brace.set_stroke(width=1.5)
+        
+        sa_text = Text("a form of\nsimulated annealing", font_size=16, color='#FF5C00')
+        sa_text.next_to(brace, RIGHT, buff=0.2)
+        
+        self.play(Create(brace), Write(sa_text), run_time=1.5)
         self.wait(2)
         
         block3 = VGroup(
-            Text("With:", font_size=18, color=GREY_B),
-            Text("Weak guarantees of local stability", font_size=22, color=WHITE),
-            Text("that break down on closed surfaces", font_size=20, color='#FF5C00'),
+            Text("With:", font_size=16, color=GREY_B),
+            Text("Weak guarantees of local stability", font_size=20, color=WHITE),
+            Text("that break down on closed surfaces", font_size=18, color='#FF5C00'),
         ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        block3.next_to(block2, DOWN, buff=0.4, aligned_edge=LEFT)
+        block3.next_to(block2, DOWN, buff=0.35, aligned_edge=LEFT)
         
         self.play(FadeIn(block3), run_time=1)
         self.wait(2)
@@ -138,6 +154,7 @@ class PCAvsUMAPReveal(Scene):
         self.play(
             FadeOut(block1), FadeOut(block2), FadeOut(block3),
             FadeOut(block4), FadeOut(punchline),
+            FadeOut(brace), FadeOut(sa_text),
             run_time=1,
         )
         
