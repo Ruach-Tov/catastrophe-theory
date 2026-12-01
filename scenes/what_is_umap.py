@@ -24,14 +24,30 @@ class WhatIsUMAP(Scene):
         question = Text("What is UMAP?", font_size=42, color=WHITE)
         self.play(Write(question), run_time=1.5)
         self.wait(2)
+        self.play(FadeOut(question), run_time=0.8)
 
-        # Fade to just "UMAP":
-        umap_text = Text("UMAP", font_size=48, color=WHITE)
-        self.play(Transform(question, umap_text), run_time=1)
-        self.wait(1)
+        # === Phase 1b: Paper citation (immediately after question) ===
+        cite_authors = Text(
+            "Leland McInnes, John Healy, James Melville",
+            font_size=22, color=WHITE,
+        )
+        cite_title = Text(
+            '"UMAP: Uniform Manifold Approximation\n'
+            'and Projection for Dimension Reduction"',
+            font_size=20, color='#00A1FF',
+        )
+        cite_venue = Text(
+            "arXiv:1802.03426, 2018",
+            font_size=18, color=GREY,
+        )
+        citation = VGroup(cite_authors, cite_title, cite_venue).arrange(DOWN, buff=0.3)
+        citation.move_to(ORIGIN)
+
+        self.play(FadeIn(citation), run_time=1.5)
+        self.wait(reading_time("McInnes Healy Melville UMAP Uniform Manifold Approximation Projection for Dimension Reduction"))
+        self.play(FadeOut(citation), run_time=1)
 
         # === Phase 2: Arrange vertically, expand acronym ===
-        self.play(FadeOut(question), run_time=0.5)
 
         # Build the vertical acronym with expansions:
         U = Text("U", font_size=44, color='#00A1FF', weight=BOLD)
@@ -140,36 +156,21 @@ class WhatIsUMAP(Scene):
         p2_full.next_to(P2, RIGHT, buff=0.08)
 
         self.play(FadeIn(P2), FadeIn(p2_full), run_time=0.8)
-        self.wait(3)  # full acronym expanded on screen again
+        self.wait(1)
 
-        # === Phase 7: Fade to paper citation ===
+        # "for Dimension Reduction" appears below — completing the paper title:
+        dim_red = Text("for Dimension Reduction", font_size=28, color=GREY_B)
+        dim_red.next_to(P2, DOWN, buff=0.6)
+        dim_red.shift(RIGHT * 1.5)  # center under the expanded text
+        self.play(Write(dim_red), run_time=1)
+        self.wait(3)  # full acronym + subtitle on screen
+
+        # === Phase 7: Fade all ===
         self.play(
             FadeOut(U), FadeOut(u_full),
             FadeOut(M2), FadeOut(m2_full),
             FadeOut(A2), FadeOut(a2_full),
             FadeOut(P2), FadeOut(p2_full),
+            FadeOut(dim_red),
             run_time=1.5,
         )
-
-        # Paper citation:
-        cite_authors = Text(
-            "Leland McInnes, John Healy, James Melville",
-            font_size=22, color=WHITE,
-        )
-        cite_title = Text(
-            '"UMAP: Uniform Manifold Approximation\n'
-            'and Projection for Dimension Reduction"',
-            font_size=20, color='#00A1FF',
-        )
-        cite_venue = Text(
-            "arXiv:1802.03426, 2018",
-            font_size=18, color=GREY,
-        )
-
-        citation = VGroup(cite_authors, cite_title, cite_venue).arrange(DOWN, buff=0.3)
-        citation.move_to(ORIGIN)
-
-        self.play(FadeIn(citation), run_time=1.5)
-        self.wait(reading_time("McInnes Healy Melville UMAP Uniform Manifold Approximation Projection"))
-
-        self.play(FadeOut(citation), run_time=1.5)
