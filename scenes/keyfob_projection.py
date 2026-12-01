@@ -103,9 +103,8 @@ class KeyfobProjection(Scene):
         code_text = Code(
             code_string="kf_umap = umap.UMAP.transform(keyfob_scaled)",
             language="python",
-            font_size=16,
             background="window",
-            style="monokai",
+            formatter_style="monokai",
         )
         code_text.to_edge(UP, buff=0.3)
         code_text.scale(0.8)
