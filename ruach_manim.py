@@ -70,6 +70,37 @@ def token_entropy(word: str) -> float:
 # Set once at the top of a scene or in a config file.
 PACE = 1.0
 
+# --- House color spectra (single source of truth) ---
+# Used in matplotlib heatmaps and manim visualizations.
+# Each is a list of (position, hex_color) stops for LinearSegmentedColormap.
+# The snap discontinuity at 0.139/0.140 makes the boundary between
+# "colored" and "grey" visually crisp.
+
+# Teal | grey | rose -- for injectivity / gap-ratio heatmaps:
+TEAL_GREY_ROSE_SPECTRUM = [
+    (0.000, '#009988'),
+    (0.139, '#009988'),
+    (0.140, '#999999'),
+    (0.404, '#999999'),
+    (0.470, '#CC6688'),
+    (0.735, '#CC6688'),
+    (1.000, '#EE3377'),
+]
+
+# Blue | grey | orange -- for entropy heatmaps (colorblind-safe pair):
+BLUE_GREY_ORANGE_SPECTRUM = [
+    (0.000, '#00A1FF'),
+    (0.139, '#00A1FF'),
+    (0.140, '#999999'),
+    (0.404, '#999999'),
+    (0.470, '#CC8855'),
+    (0.735, '#CC8855'),
+    (1.000, '#FF5C00'),
+]
+
+# Active entropy spectrum (switch by reassigning):
+ENTROPY_SPECTRUM = BLUE_GREY_ORANGE_SPECTRUM
+
 
 def set_pace(pace: float):
     """Set the global presentation pace. 1.0 = normal, 0.5 = double speed, 2.0 = half speed."""
