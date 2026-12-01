@@ -37,39 +37,46 @@ class PCAvsUMAPReveal(Scene):
         pca_desc = VGroup(
             Text("Linear", font_size=22, color=WHITE),
             Text("Dimension Reducer", font_size=22, color=WHITE),
-            Text(" ", font_size=8),
-            Text("Analytical solution", font_size=18, color=GREY_B),
-            Text("(eigendecomposition)", font_size=16, color=GREY),
-            Text(" ", font_size=8),
-            Text("Preserves global variance", font_size=18, color=GREY_B),
-            Text("Deterministic", font_size=18, color=GREY_B),
-            Text("Invertible", font_size=18, color=GREY_B),
-        ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        pca_desc.next_to(pca_header, DOWN, buff=0.4)
-        pca_desc.align_to(pca_header, LEFT)
+        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
         
-        self.play(FadeIn(pca_desc), run_time=2)
+        pca_props = VGroup(
+            Text("Analytical solution", font_size=16, color=GREY_B),
+            Text("(eigendecomposition)", font_size=14, color=GREY),
+            Text("Preserves global variance", font_size=16, color=GREY_B),
+            Text("Deterministic", font_size=16, color=GREY_B),
+            Text("Invertible", font_size=16, color=GREY_B),
+        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        
+        pca_all = VGroup(pca_desc, pca_props).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        pca_all.next_to(pca_header, DOWN, buff=0.4)
+        pca_all.align_to(LEFT * 5.5, LEFT)
+        
+        self.play(FadeIn(pca_all), run_time=2)
         self.wait(2)
         
         # === UMAP description — the innocent version ===
         umap_desc = VGroup(
             Text("Nonlinear", font_size=22, color=WHITE),
             Text("Dimension Reducer", font_size=22, color=WHITE),
-            Text(" ", font_size=8),
-            Text("Stochastic (seed-dependent)", font_size=18, color=GREY_B),
-            Text("Preserves local neighborhoods", font_size=18, color=GREY_B),
-            Text("Not invertible", font_size=18, color=GREY_B),
-        ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        umap_desc.next_to(umap_header, DOWN, buff=0.4)
-        umap_desc.align_to(umap_header, LEFT)
+        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
         
-        self.play(FadeIn(umap_desc), run_time=2)
+        umap_props = VGroup(
+            Text("Stochastic (seed-dependent)", font_size=16, color=GREY_B),
+            Text("Preserves local neighborhoods", font_size=16, color=GREY_B),
+            Text("Not invertible", font_size=16, color=GREY_B),
+        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        
+        umap_all = VGroup(umap_desc, umap_props).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        umap_all.next_to(umap_header, DOWN, buff=0.4)
+        umap_all.align_to(RIGHT * 1.5, LEFT)
+        
+        self.play(FadeIn(umap_all), run_time=2)
         self.wait(3)
         
         # === The reveal — clear the stage ===
         self.play(
-            FadeOut(pca_desc), FadeOut(pca_header),
-            FadeOut(umap_desc), FadeOut(divider),
+            FadeOut(pca_all), FadeOut(pca_header),
+            FadeOut(umap_all), FadeOut(divider),
             run_time=1,
         )
         self.play(umap_header.animate.move_to(UP * 3), run_time=0.8)
