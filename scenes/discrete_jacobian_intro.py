@@ -137,6 +137,6 @@ class DiscreteJacobian(Scene):
         jac_img = ImageMobject(f'{PLOTS}/fsk_fm_jacobian_6panel.png')
         jac_img.scale_to_fit_width(13)
         self.play(FadeIn(jac_img), run_time=1.5)
-        self.wait(8)  # hold for voice-over about eigenspectrum
+        self.wait(12)  # hold for voice-over about eigenspectrum
 
         self.play(FadeOut(jac_img), run_time=1.5)
