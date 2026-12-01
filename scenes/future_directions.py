@@ -23,7 +23,7 @@ class FutureDirections(Scene):
 
         # === FSK/FM entropy 2×2 ===
         entropy_img = ImageMobject(f'{PLOTS}/fsk_fm_directional_entropy_hist.png')
-        entropy_img.scale_to_fit_width(13)
+        entropy_img.scale_to_fit_height(6.5)
         self.play(FadeIn(entropy_img), run_time=1.5)
         self.wait(12)  # linger while voice-over discusses
         self.play(FadeOut(entropy_img), run_time=1)
@@ -35,7 +35,7 @@ class FutureDirections(Scene):
         self.wait(0.5)
 
         bullet1 = VGroup(
-            Text("•", font_size=24, color='#00A1FF'),
+            Text("*", font_size=24, color='#00A1FF'),
             MathTex(
                 r"\text{Applying } J_\Delta \text{ to other dimension reductions:}",
                 font_size=28, color=WHITE,
@@ -45,14 +45,14 @@ class FutureDirections(Scene):
         methods = Text("t-SNE,  TriMAP,  PacMAP", font_size=24, color='#00A1FF')
 
         bullet2 = VGroup(
-            Text("•", font_size=24, color='#00A1FF'),
-            Text("Can the local entropy of the principal component", font_size=24, color=WHITE),
+            Text("*", font_size=24, color='#00A1FF'),
+            Text("Can the local directional entropy", font_size=24, color=WHITE),
         ).arrange(RIGHT, buff=0.2)
-        bullet2b = Text("index be used toward locating closed surfaces", font_size=24, color=WHITE)
+        bullet2b = Text("be used toward locating closed surfaces", font_size=24, color=WHITE)
         bullet2c = Text("in feature space?", font_size=24, color=WHITE)
 
         bullet3 = VGroup(
-            Text("•", font_size=24, color='#00A1FF'),
+            Text("*", font_size=24, color='#00A1FF'),
             Text("Can we use the analysis methods of", font_size=24, color=WHITE),
         ).arrange(RIGHT, buff=0.2)
         bullet3b = Text("Arnol'd, Whitney, Morse, et al.", font_size=24, color='#00A1FF')

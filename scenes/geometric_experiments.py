@@ -22,7 +22,7 @@ class GeometricExperiments(Scene):
 
         # === Thinness Suite (15s) ===
         thin_img = ImageMobject(f'{SNOCONE}/thinness_suite_jacobian.png')
-        thin_img.scale_to_fit_width(13)
+        thin_img.scale_to_fit_height(6.5)
         self.play(FadeIn(thin_img), run_time=1.5)
         self.wait(15)
         self.play(FadeOut(thin_img), run_time=1)
