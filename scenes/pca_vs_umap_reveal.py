@@ -22,8 +22,8 @@ class PCAvsUMAPReveal(Scene):
     def construct(self):
         # === Two columns: PCA on left, UMAP on right ===
         
-        pca_header = Text("PCA", font_size=48, color='#00A1FF', weight=BOLD)
-        umap_header = Text("UMAP", font_size=48, color='#FF5C00', weight=BOLD)
+        pca_header = Text("PCA", font_size=44, color='#00A1FF', weight=BOLD)
+        umap_header = Text("UMAP", font_size=44, color='#FF5C00', weight=BOLD)
         
         pca_header.move_to(LEFT * 3.5 + UP * 3)
         umap_header.move_to(RIGHT * 3.5 + UP * 3)
@@ -33,121 +33,109 @@ class PCAvsUMAPReveal(Scene):
         self.play(Write(pca_header), Write(umap_header), Create(divider), run_time=1.5)
         self.wait(1)
         
-        # === PCA description — straightforward ===
-        pca_lines = [
-            ("Linear", WHITE),
-            ("Dimension Reducer", WHITE),
-            ("", WHITE),
-            ("Analytical solution", GREY_B),
-            ("(eigendecomposition)", GREY_B),
-            ("", WHITE),
-            ("Preserves global variance", GREY_B),
-            ("Deterministic", GREY_B),
-            ("Invertible", GREY_B),
-        ]
+        # === PCA description ===
+        pca_desc = VGroup(
+            Text("Linear", font_size=22, color=WHITE),
+            Text("Dimension Reducer", font_size=22, color=WHITE),
+            Text(" ", font_size=8),
+            Text("Analytical solution", font_size=18, color=GREY_B),
+            Text("(eigendecomposition)", font_size=16, color=GREY),
+            Text(" ", font_size=8),
+            Text("Preserves global variance", font_size=18, color=GREY_B),
+            Text("Deterministic", font_size=18, color=GREY_B),
+            Text("Invertible", font_size=18, color=GREY_B),
+        ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        pca_desc.next_to(pca_header, DOWN, buff=0.4)
+        pca_desc.align_to(pca_header, LEFT)
         
-        pca_texts = VGroup()
-        for text, color in pca_lines:
-            if text:
-                t = Text(text, font_size=20, color=color)
-            else:
-                t = Text(" ", font_size=10)  # spacer
-            pca_texts.add(t)
-        pca_texts.arrange(DOWN, buff=0.15, aligned_edge=LEFT)
-        pca_texts.next_to(pca_header, DOWN, buff=0.5)
-        pca_texts.shift(LEFT * 1.5)
-        
-        self.play(FadeIn(pca_texts), run_time=2)
+        self.play(FadeIn(pca_desc), run_time=2)
         self.wait(2)
         
-        # === UMAP description — progressive reveal ===
+        # === UMAP description — the innocent version ===
+        umap_desc = VGroup(
+            Text("Nonlinear", font_size=22, color=WHITE),
+            Text("Dimension Reducer", font_size=22, color=WHITE),
+            Text(" ", font_size=8),
+            Text("Stochastic (seed-dependent)", font_size=18, color=GREY_B),
+            Text("Preserves local neighborhoods", font_size=18, color=GREY_B),
+            Text("Not invertible", font_size=18, color=GREY_B),
+        ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        umap_desc.next_to(umap_header, DOWN, buff=0.4)
+        umap_desc.align_to(umap_header, LEFT)
         
-        # First: the innocent version
-        umap_line1 = Text("Nonlinear", font_size=20, color=WHITE)
-        umap_line2 = Text("Dimension Reducer", font_size=20, color=WHITE)
-        umap_line1.move_to(RIGHT * 3.5 + UP * 1.8)
-        umap_line2.next_to(umap_line1, DOWN, buff=0.15, aligned_edge=LEFT)
-        
-        self.play(Write(umap_line1), Write(umap_line2), run_time=1)
-        self.wait(2)
-        
-        # Add the gentle properties:
-        umap_gentle = VGroup(
-            Text("Stochastic (seed-dependent)", font_size=20, color=GREY_B),
-            Text("Preserves local neighborhoods", font_size=20, color=GREY_B),
-            Text("Not invertible", font_size=20, color=GREY_B),
-        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
-        umap_gentle.next_to(umap_line2, DOWN, buff=0.4, aligned_edge=LEFT)
-        
-        self.play(FadeIn(umap_gentle), run_time=1.5)
+        self.play(FadeIn(umap_desc), run_time=2)
         self.wait(3)
         
-        # === The reveal — what UMAP really is ===
+        # === The reveal — clear the stage ===
         self.play(
-            FadeOut(pca_texts), FadeOut(pca_header),
-            FadeOut(umap_line1), FadeOut(umap_line2), FadeOut(umap_gentle),
-            FadeOut(divider),
+            FadeOut(pca_desc), FadeOut(pca_header),
+            FadeOut(umap_desc), FadeOut(divider),
             run_time=1,
         )
-        
-        # UMAP header stays, moves to center:
         self.play(umap_header.animate.move_to(UP * 3), run_time=0.8)
         
-        # The progressive truth:
-        truth_lines = [
-            ("At its core:", GREY_B, 18),
-            ("A spring model", WHITE, 28),
-            ("with units in bits for distance", GREY_B, 20),
-            ("", WHITE, 10),
-            ("Optimized by:", GREY_B, 18),
-            ("Stochastic gradient descent", WHITE, 24),
-            ("(a form of simulated annealing)", GREY_B, 18),
-            ("", WHITE, 10),
-            ("With:", GREY_B, 18),
-            ("Weak guarantees of local stability", WHITE, 22),
-            ("that break down on closed surfaces", '#FF5C00', 20),
-            ("", WHITE, 10),
-            ("Producing:", GREY_B, 18),
-            ("Marbling when data lie on", WHITE, 22),
-            ("degenerate hyperplanes", '#FF5C00', 24),
-            ("", WHITE, 10),
-            ("i.e., projection catastrophes", '#EE3377', 20),
-        ]
+        # Progressive truth, one block at a time:
+        block1 = VGroup(
+            Text("At its core:", font_size=18, color=GREY_B),
+            Text("A spring model", font_size=28, color=WHITE),
+            Text("with units in bits for distance", font_size=20, color=GREY_B),
+        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        block1.move_to(UP * 1.2 + LEFT * 2)
         
-        truth_group = VGroup()
-        for text, color, size in truth_lines:
-            if text:
-                t = Text(text, font_size=size, color=color)
-            else:
-                t = Text(" ", font_size=6)
-            truth_group.add(t)
-        truth_group.arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        truth_group.next_to(umap_header, DOWN, buff=0.5)
-        truth_group.shift(LEFT * 1)
+        self.play(FadeIn(block1), run_time=1)
+        self.wait(2)
         
-        # Reveal line by line:
-        for i, mob in enumerate(truth_group):
-            if mob.text.strip():
-                self.play(FadeIn(mob), run_time=0.4)
-            else:
-                self.add(mob)
+        block2 = VGroup(
+            Text("Optimized by:", font_size=18, color=GREY_B),
+            Text("Stochastic gradient descent", font_size=24, color=WHITE),
+            Text("(a form of simulated annealing)", font_size=18, color=GREY),
+        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        block2.next_to(block1, DOWN, buff=0.4, aligned_edge=LEFT)
+        
+        self.play(FadeIn(block2), run_time=1)
+        self.wait(2)
+        
+        block3 = VGroup(
+            Text("With:", font_size=18, color=GREY_B),
+            Text("Weak guarantees of local stability", font_size=22, color=WHITE),
+            Text("that break down on closed surfaces", font_size=20, color='#FF5C00'),
+        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        block3.next_to(block2, DOWN, buff=0.4, aligned_edge=LEFT)
+        
+        self.play(FadeIn(block3), run_time=1)
+        self.wait(2)
+        
+        block4 = VGroup(
+            Text("Producing:", font_size=18, color=GREY_B),
+            Text("Marbling when data lie on", font_size=22, color=WHITE),
+            Text("degenerate hyperplanes", font_size=24, color='#FF5C00'),
+        ).arrange(DOWN, buff=0.08, aligned_edge=LEFT)
+        block4.next_to(block3, DOWN, buff=0.4, aligned_edge=LEFT)
+        
+        self.play(FadeIn(block4), run_time=1)
+        self.wait(1)
+        
+        # The punchline:
+        punchline = Text("i.e., projection catastrophes", font_size=20, color='#EE3377')
+        punchline.next_to(block4, DOWN, buff=0.3, aligned_edge=LEFT)
+        self.play(Write(punchline), run_time=1)
         
         self.wait(reading_time(
-            "A spring model with units in bits for distance "
-            "optimized by stochastic gradient descent "
-            "with weak guarantees of local stability "
-            "that break down on closed surfaces "
-            "producing marbling on degenerate hyperplanes "
+            "A spring model with units in bits "
+            "stochastic gradient descent simulated annealing "
+            "weak guarantees of local stability "
+            "marbling on degenerate hyperplanes "
             "projection catastrophes"))
         
         # === Final: the one-line summary ===
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob != umap_header], run_time=1)
-        
-        summary = Text(
-            "A spring-model data splatterer",
-            font_size=32, color='#FF5C00',
+        self.play(
+            FadeOut(block1), FadeOut(block2), FadeOut(block3),
+            FadeOut(block4), FadeOut(punchline),
+            run_time=1,
         )
-        summary.next_to(umap_header, DOWN, buff=0.8)
+        
+        summary = Text("A spring-model data splatterer", font_size=32, color='#FF5C00')
+        summary.next_to(umap_header, DOWN, buff=1)
         
         self.play(Write(summary), run_time=1.5)
         self.wait(3)
