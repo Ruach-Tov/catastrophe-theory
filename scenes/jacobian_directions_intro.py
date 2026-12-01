@@ -77,8 +77,8 @@ class JacobianDirections(Scene):
         self.wait(1)
         self.play(FadeOut(applied), run_time=0.5)
 
-        # Show the directional decomposition plot:
-        dirs_img = ImageMobject(f'{MAMMOTH}/mammoth_jacobian_directions_seed8.png')
+        # Show the directional decomposition plot (1x2: u0 and u1):
+        dirs_img = ImageMobject(f'{MAMMOTH}/mammoth_directions_seed8_1x2.png')
         dirs_img.scale_to_fit_width(13)
         self.play(FadeIn(dirs_img), run_time=1.5)
         self.wait(10)  # hold for voice-over
