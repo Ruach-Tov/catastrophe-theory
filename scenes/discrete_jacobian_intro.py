@@ -22,8 +22,9 @@ class DiscreteJacobian(Scene):
         # === Title ===
         title = Text("Approximating the Discrete Jacobian", font_size=32, color=WHITE)
         subtitle = MathTex(r"J_\Delta \approx \frac{\Delta(\mathrm{UMAP})}{\Delta(\mathrm{features})}",
-                           font_size=36, color='#00A1FF')
-        subtitle.next_to(title, DOWN, buff=0.4)
+                           font_size=40, color='#00A1FF')
+        title.move_to(UP * 2.5)
+        subtitle.move_to(UP * 0.5)  # visual center
 
         self.play(Write(title), run_time=1)
         self.play(Write(subtitle), run_time=1)
@@ -32,12 +33,12 @@ class DiscreteJacobian(Scene):
         # Matrix expansion — the 2×3 Jacobian for a 3D→2D mapping:
         matrix_eq = MathTex(
             r"J_\Delta \approx \begin{bmatrix}"
-            r"\frac{\Delta u_0}{\Delta x_0} & \frac{\Delta u_0}{\Delta x_1} & \frac{\Delta u_0}{\Delta x_2} \\"
+            r"\frac{\Delta u_0}{\Delta x_0} & \frac{\Delta u_0}{\Delta x_1} & \frac{\Delta u_0}{\Delta x_2} \\[12pt]"
             r"\frac{\Delta u_1}{\Delta x_0} & \frac{\Delta u_1}{\Delta x_1} & \frac{\Delta u_1}{\Delta x_2}"
             r"\end{bmatrix}",
             font_size=32, color='#00A1FF',
         )
-        matrix_eq.next_to(subtitle, DOWN, buff=0.5)
+        matrix_eq.move_to(DOWN * 1.8)
 
         self.play(FadeIn(matrix_eq), run_time=1.5)
         self.wait(reading_time("Jacobian matrix two by three partial derivatives"))
