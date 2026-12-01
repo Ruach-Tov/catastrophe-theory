@@ -90,7 +90,38 @@ class PCAvsUMAPReveal(Scene):
         block1.move_to(UP * 1.5 + LEFT * 2)
         
         self.play(FadeIn(block1), run_time=1)
-        self.wait(2)
+        self.wait(1)
+
+        # Brief spring illustration: two balls connected by a spring, wobble:
+        ball_l = Dot(LEFT * 1.5 + DOWN * 2, radius=0.15, color='#00A1FF')
+        ball_r = Dot(RIGHT * 1.5 + DOWN * 2, radius=0.15, color='#FF5C00')
+        spring_line = DashedLine(
+            ball_l.get_center(), ball_r.get_center(),
+            dash_length=0.08, color=GREY_B, stroke_width=2,
+        )
+        spring_group = VGroup(ball_l, spring_line, ball_r)
+
+        self.play(FadeIn(spring_group), run_time=0.5)
+
+        # Wobble: balls oscillate toward and away from each other:
+        self.play(
+            ball_l.animate.shift(RIGHT * 0.4),
+            ball_r.animate.shift(LEFT * 0.4),
+            run_time=0.3, rate_func=there_and_back,
+        )
+        self.play(
+            ball_l.animate.shift(RIGHT * 0.2),
+            ball_r.animate.shift(LEFT * 0.2),
+            run_time=0.25, rate_func=there_and_back,
+        )
+        self.play(
+            ball_l.animate.shift(RIGHT * 0.1),
+            ball_r.animate.shift(LEFT * 0.1),
+            run_time=0.2, rate_func=there_and_back,
+        )
+
+        self.play(FadeOut(spring_group), run_time=0.5)
+        self.wait(0.5)
         
         block2 = VGroup(
             Text("Optimized by:", font_size=16, color=GREY_B),
