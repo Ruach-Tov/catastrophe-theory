@@ -90,12 +90,13 @@ class WhatIsUMAP(Scene):
             "by assuming the data is uniformly distributed "
             "on a Riemannian manifold"))
         
-        self.play(FadeOut(uniform_def), FadeOut(U), FadeOut(u_full), run_time=1)
+        # Definition fades, word STAYS:
+        self.play(FadeOut(uniform_def), run_time=0.8)
 
-        # === Phase 4: "Manifold" with definition — appears in its original position ===
+        # === Phase 4: "Manifold" reappears in its original position ===
         M2 = Text("M", font_size=44, color='#00A1FF', weight=BOLD)
         m2_full = Text("anifold", font_size=36, color=WHITE)
-        M2.move_to(M.get_center())  # exact same position as original M
+        M2.move_to(M.get_center())
         m2_full.next_to(M2, RIGHT, buff=0.08)
 
         self.play(FadeIn(M2), FadeIn(m2_full), run_time=0.8)
@@ -112,12 +113,13 @@ class WhatIsUMAP(Scene):
             "A topological space that locally resembles Euclidean space "
             "Near each point the data looks flat but globally it may curve"))
         
-        self.play(FadeOut(manifold_def), FadeOut(M2), FadeOut(m2_full), run_time=1)
+        # Definition fades, word STAYS (now U and M are both visible):
+        self.play(FadeOut(manifold_def), run_time=0.8)
 
         # === Phase 5: "Approximation" in its original position ===
         A2 = Text("A", font_size=44, color='#00A1FF', weight=BOLD)
         a2_full = Text("pproximation", font_size=36, color=WHITE)
-        A2.move_to(A.get_center())  # exact same position as original A
+        A2.move_to(A.get_center())
         a2_full.next_to(A2, RIGHT, buff=0.08)
 
         self.play(FadeIn(A2), FadeIn(a2_full), run_time=0.8)
@@ -127,18 +129,24 @@ class WhatIsUMAP(Scene):
         self.play(Write(approx_sub), run_time=1)
         self.wait(2)
 
+        # Definition fades, word STAYS (now U, M, A visible):
+        self.play(FadeOut(approx_sub), run_time=0.8)
+
         # === Phase 6: "Projection" in its original position ===
+        # Now all four words are on screen: the acronym is reconstructed
         P2 = Text("P", font_size=44, color='#00A1FF', weight=BOLD)
         p2_full = Text("rojection", font_size=36, color=WHITE)
-        P2.move_to(P.get_center())  # exact same position as original P
+        P2.move_to(P.get_center())
         p2_full.next_to(P2, RIGHT, buff=0.08)
 
         self.play(FadeIn(P2), FadeIn(p2_full), run_time=0.8)
-        self.wait(3)
+        self.wait(3)  # full acronym expanded on screen again
 
         # === Phase 7: Fade to paper citation ===
         self.play(
-            FadeOut(A2), FadeOut(a2_full), FadeOut(approx_sub),
+            FadeOut(U), FadeOut(u_full),
+            FadeOut(M2), FadeOut(m2_full),
+            FadeOut(A2), FadeOut(a2_full),
             FadeOut(P2), FadeOut(p2_full),
             run_time=1.5,
         )
