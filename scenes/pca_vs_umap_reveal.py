@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import manim_merkle_hash
 manim_merkle_hash.install()
 
-from ruach_manim import reading_time
+from ruach_manim import text_stack, reading_time
 from manim import *
 import numpy as np
 
@@ -33,43 +33,44 @@ class PCAvsUMAPReveal(Scene):
         self.play(Write(pca_header), Write(umap_header), Create(divider), run_time=1.5)
         self.wait(1)
         
-        # === PCA description ===
-        pca_desc = VGroup(
-            Text("Linear", font_size=22, color=WHITE),
-            Text("Dimension Reducer", font_size=22, color=WHITE),
-        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
-        
-        pca_props = VGroup(
-            Text("Analytical solution", font_size=16, color=GREY_B),
-            Text("(eigendecomposition)", font_size=14, color=GREY),
-            Text("Preserves global variance", font_size=16, color=GREY_B),
-            Text("Deterministic", font_size=16, color=GREY_B),
-            Text("Invertible", font_size=16, color=GREY_B),
-        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
-        
-        pca_all = VGroup(pca_desc, pca_props).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        pca_all.next_to(pca_header, DOWN, buff=0.4)
-        pca_all.align_to(LEFT * 5.5, LEFT)
-        
+        # === Two-column comparison — paired text_stacks (Heath/Mavchin:
+        # corresponding qualities FACE each other; blank breathing room
+        # between items). Alignment trick: text_stack's pitch derives from
+        # a reference glyph at each line's font_size — so two stacks with
+        # IDENTICAL per-row font-size sequences and the same y_top align
+        # row-for-row exactly. ' ' = placeholder (keeps the row), None =
+        # inter-item gap (same gap both sides since prior pitches match).
+        PCA_X, UMAP_X = -5.5, 1.5
+        TOP_Y = 1.9
+        pca_all = text_stack([
+            ("Linear", {'font_size': 22, 'color': WHITE}),
+            ("Dimension Reducer", {'font_size': 22, 'color': WHITE}),
+            None,
+            ("Analytical", {'font_size': 16, 'color': GREY_B}),
+            ("(eigendecomposition)", {'font_size': 14, 'color': GREY}),
+            None,
+            ("Deterministic", {'font_size': 16, 'color': GREY_B}),
+            None,
+            ("Preserves global variance", {'font_size': 16, 'color': GREY_B}),
+            None,
+            ("Invertible", {'font_size': 16, 'color': GREY_B}),
+        ], x_left=PCA_X, y_top=TOP_Y)
+        umap_all = text_stack([
+            ("Nonlinear", {'font_size': 22, 'color': WHITE}),
+            ("Dimension Reducer", {'font_size': 22, 'color': WHITE}),
+            None,
+            ("Algorithmic perturbation", {'font_size': 16, 'color': GREY_B}),
+            ("(gradient descent)", {'font_size': 14, 'color': GREY}),
+            None,
+            ("Stochastic (seed-dependent)", {'font_size': 16, 'color': GREY_B}),
+            None,
+            ("Preserves local neighborhoods", {'font_size': 16, 'color': GREY_B}),
+            None,
+            ("Not invertible", {'font_size': 16, 'color': GREY_B}),
+        ], x_left=UMAP_X, y_top=TOP_Y)
+
         self.play(FadeIn(pca_all), run_time=2)
         self.wait(2)
-        
-        # === UMAP description — the innocent version ===
-        umap_desc = VGroup(
-            Text("Nonlinear", font_size=22, color=WHITE),
-            Text("Dimension Reducer", font_size=22, color=WHITE),
-        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
-        
-        umap_props = VGroup(
-            Text("Stochastic (seed-dependent)", font_size=16, color=GREY_B),
-            Text("Preserves local neighborhoods", font_size=16, color=GREY_B),
-            Text("Not invertible", font_size=16, color=GREY_B),
-        ).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
-        
-        umap_all = VGroup(umap_desc, umap_props).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        umap_all.next_to(umap_header, DOWN, buff=0.4)
-        umap_all.align_to(RIGHT * 1.5, LEFT)
-        
         self.play(FadeIn(umap_all), run_time=2)
         self.wait(8)
         
