@@ -31,33 +31,23 @@ class DiscreteJacobian(Scene):
         self.play(FadeOut(title), FadeOut(subtitle), run_time=1)
 
         # === Pseudocode ===
-        code_lines = [
-            ("# For each point p in the UMAP embedding:", GREY_B, 16),
-            ("", WHITE, 8),
-            ("delta = zeros(n_features, 2)      # accumulator", WHITE, 18),
-            ("", WHITE, 8),
-            ("for neighbor in nearest(p, k=20):", '#00A1FF', 18),
-            ("    df = neighbor.features - p.features", WHITE, 18),
-            ("    du = neighbor.umap    - p.umap", WHITE, 18),
-            ("    w  = 1 / distance(neighbor, p)", GREY_B, 18),
-            ("    delta += w * outer(du, df)", WHITE, 18),
-            ("", WHITE, 8),
-            ("J_delta = delta / sum(weights)", '#FF5C00', 18),
-        ]
-
-        code_group = VGroup()
-        for text, color, size in code_lines:
-            if text:
-                t = Text(text, font_size=size, color=color, font="Monospace")
-            else:
-                t = Text(" ", font_size=6)
-            code_group.add(t)
-        code_group.arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-        code_group.move_to(LEFT * 1 + UP * 0.5)
+        code_group = VGroup(
+            Text("# For each point p in the UMAP embedding:", font_size=14, color=GREY_B, font="Monospace"),
+            Text("delta = zeros(n_features, 2)", font_size=16, color=WHITE, font="Monospace"),
+            Text("", font_size=4),
+            Text("for neighbor in nearest(p, k=20):", font_size=16, color='#00A1FF', font="Monospace"),
+            Text("    df = neighbor.features - p.features", font_size=16, color=WHITE, font="Monospace"),
+            Text("    du = neighbor.umap    - p.umap", font_size=16, color=WHITE, font="Monospace"),
+            Text("    w  = 1 / distance(neighbor, p)", font_size=14, color=GREY_B, font="Monospace"),
+            Text("    delta += w * outer(du, df)", font_size=16, color=WHITE, font="Monospace"),
+            Text("", font_size=4),
+            Text("J_delta = delta / sum(weights)", font_size=16, color='#FF5C00', font="Monospace"),
+        ).arrange(DOWN, buff=0.18, aligned_edge=LEFT)
+        code_group.move_to(LEFT * 0.5 + UP * 0.3)
 
         # Reveal line by line:
         for mob in code_group:
-            if mob.text.strip():
+            if hasattr(mob, 'text') and mob.text.strip():
                 self.play(FadeIn(mob), run_time=0.4)
             else:
                 self.add(mob)
