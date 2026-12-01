@@ -160,7 +160,7 @@ class StoryboardWhitney(Scene):
         )
 
         self.play(Create(connector_morse), Write(morse_cite), run_time=2)
-        self.wait(reading_time("M. Morse 1931 critical points"))
+        self.wait(0.5)  # short delay before purple line
 
         # ═══════════════════════════════════════════════════
         # Phase 3: Purple line along m = 2n boundary
@@ -240,7 +240,7 @@ class StoryboardWhitney(Scene):
 
         self.play(Create(brace), run_time=0.5)
         self.play(Create(connector), Write(whitney34_cite), run_time=1.5)
-        self.wait(reading_time("H. Whitney 1934 no singular points m >= 2n"))
+        self.wait(0.5)  # short delay before orange dots
 
         # ═══════════════════════════════════════════════════
         # Phase 4: Orange dots at m = 2n-1
@@ -276,10 +276,27 @@ class StoryboardWhitney(Scene):
         whitney44_cite.move_to(gp(N_COLS + 3, 8))  # further right of grid, bottom at ~n=8
 
         self.play(Write(whitney44_cite), run_time=1.5)
-        self.wait(reading_time("H. Whitney 1944 isolated singular points"))
+        self.wait(0.5)  # short delay before green circle
 
-        # ═══════════════════════════════════════════════════
-        # Phase 5: (Caption already shown at top — just hold)
-        # ═══════════════════════════════════════════════════
+        # === Phase 5: Green circle at (n=2, m=2) → Whitney 1955 ===
+        green_circle = Circle(radius=DOT_R * 4, color='#3cb44b', stroke_width=2.5)
+        green_circle.move_to(gp(1, 1))  # (m=2, n=2) in 0-indexed
+        green_circle.set_fill(opacity=0)
+
+        self.play(Create(green_circle), run_time=0.8)
+
+        whitney55_label = Text("[Whitney 1955]", font_size=16, color='#3cb44b')
+        whitney55_label.to_edge(LEFT, buff=0.15)
+        whitney55_label.shift(UP * 1.5)
+
+        green_arrow = CubicBezier(
+            green_circle.get_left(),
+            green_circle.get_left() + LEFT * 0.5,
+            whitney55_label.get_right() + RIGHT * 0.3,
+            whitney55_label.get_right(),
+            color='#3cb44b', stroke_width=1.5,
+        )
+
+        self.play(Create(green_arrow), Write(whitney55_label), run_time=1.5)
 
         self.wait(3)
