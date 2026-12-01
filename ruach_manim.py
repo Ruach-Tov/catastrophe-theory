@@ -346,3 +346,40 @@ def code_block(lines, font_size=16, pitch=None, blank_pitch=0.6, x_left=0.0, y_t
         group.add(t)
         y -= pitch
     return group
+
+
+def text_stack(lines, x_left=0.0, y_top=0.0, lead=1.45, gap_scale=0.55):
+    """Mixed-size text block with per-line proportional pitch.
+
+    code_block uses FIXED pitch (right for code, one font size). For
+    citation/title blocks with mixed font sizes, each line's vertical
+    space should scale with ITS OWN size. Here each line advances
+      pitch_i = lead * cap_height(font_size_i)
+    where cap_height is measured from a reference glyph string at that
+    size (bounding boxes vary per content; the reference normalizes).
+    None = extra gap of gap_scale * last pitch.
+
+    lines: list of (text, kwargs) or plain strings or None.
+    Returns VGroup of real lines, top-left anchored at (x_left, y_top).
+    """
+    from manim import Text, VGroup, LEFT
+    import numpy as np
+    group = VGroup()
+    y = y_top
+    last_pitch = 0.5
+    ref_cache = {}
+    for item in lines:
+        if item is None:
+            y -= gap_scale * last_pitch
+            continue
+        text, kw = (item, {}) if isinstance(item, str) else item
+        fs = kw.get('font_size', 16)
+        if fs not in ref_cache:
+            ref_cache[fs] = Text("ApgyQ|", font_size=fs).height
+        t = Text(text, **kw)
+        t.move_to(np.array([x_left, y, 0]), aligned_edge=LEFT)
+        t.shift(np.array([0., y - t.get_top()[1], 0.]))
+        group.add(t)
+        last_pitch = lead * ref_cache[fs]
+        y -= last_pitch
+    return group
