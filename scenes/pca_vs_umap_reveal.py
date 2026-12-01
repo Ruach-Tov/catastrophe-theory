@@ -162,6 +162,60 @@ class PCAvsUMAPReveal(Scene):
         summary.next_to(umap_header, DOWN, buff=1)
         
         self.play(Write(summary), run_time=1.5)
+        self.wait(2)
+        
+        self.play(FadeOut(summary), FadeOut(umap_header), run_time=1)
+        
+        # === Phase 8: Mammoth through the blue frustum ===
+        # 3D mammoth on the left, frustum in the middle, UMAP embedding on the right
+        
+        MAMMOTH = '/home/heath/Ruach-Tov/research/Modulation/datasets/mammoth'
+        
+        # 3D mammoth point cloud:
+        mammoth_3d = ImageMobject(f'{MAMMOTH}/mammoth_3d_4views.png')
+        mammoth_3d.scale_to_fit_height(4)
+        mammoth_3d.move_to(LEFT * 4)
+        
+        # Seed=8 canonical UMAP embedding:
+        mammoth_umap = ImageMobject(f'{MAMMOTH}/mammoth_transversality.png')
+        mammoth_umap.scale_to_fit_height(4)
+        mammoth_umap.move_to(RIGHT * 4)
+        mammoth_umap.set_opacity(0)
+        
+        # Show the 3D mammoth first:
+        self.play(FadeIn(mammoth_3d), run_time=1.5)
+        self.wait(1)
+        
+        # Build the frustum between them:
+        src_s = np.array([-1.5, 0, 0])   # near the 3D mammoth
+        dst_s = np.array([1.8, 0, 0])    # near the embedding
+        u = np.array([1, 0, 0])           # horizontal axis
+        n = np.array([0, 1, 0])           # vertical
+        a0, a1 = 0.6, 1.6                # narrow at source, wide at embedding
+        gap_s, gap_d = 0.3, 0.3
+        p_src = src_s + u * gap_s
+        p_dst = dst_s - u * gap_d
+        
+        frustum = VGroup(*[
+            Polygon(
+                p_src + n * a0 * k, p_src - n * a0 * k,
+                p_dst - n * a1 * k, p_dst + n * a1 * k,
+                fill_color='#00b7ff', fill_opacity=0.16,
+                stroke_color='#40cfff', stroke_width=1.2, stroke_opacity=0.5,
+            ) for k in (1.0, 0.72, 0.45)
+        ])
+        
+        # Frustum appears (Heath's choreography):
+        self.add(mammoth_umap)  # add but invisible
+        frustum.save_state()
+        frustum.set_opacity(0)
+        self.play(Restore(frustum), run_time=0.8)
+        self.wait(1.0)  # causal beat: projector exists FIRST
+        
+        # Embedding materializes:
+        self.play(mammoth_umap.animate.set_opacity(1), run_time=2.0)
+        self.play(FadeOut(frustum), run_time=0.6)
+        
         self.wait(3)
         
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
