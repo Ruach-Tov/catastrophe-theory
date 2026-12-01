@@ -74,6 +74,17 @@ class KeyfobProjection(Scene):
         self.play(FadeIn(legend), run_time=0.5)
         self.wait(3)  # voice-over: "these points are from the Mendeley dataset..."
         
+        # Desaturate the base dots to near-grey before keyfob appears:
+        grey_dots = VGroup()
+        for dot in base_dots:
+            grey_dot = dot.copy()
+            grey_dot.set_color(GREY_D)
+            grey_dot.set_opacity(0.3)
+            grey_dots.add(grey_dot)
+        
+        self.play(Transform(base_dots, grey_dots), FadeOut(legend), run_time=1.5)
+        self.wait(1)
+        
         # === Phase 2: Stream keyfob dots ===
         # Subsample for animation (show ~100 dots streaming, not all 2438):
         n_keyfob = len(keyfob_X)
@@ -82,8 +93,8 @@ class KeyfobProjection(Scene):
         keyfob_indices = list(range(0, n_keyfob, step))[:n_show]
         
         # Keyfob legend entry:
-        kf_dot = Dot(ORIGIN, radius=0.06, color='#FFD700')
-        kf_text = Text("Keyfob (unseen)", font_size=10, color='#FFD700')
+        kf_dot = Dot(ORIGIN, radius=0.06, color='#FF5C00')
+        kf_text = Text("Keyfob (unseen)", font_size=10, color='#FF5C00')
         kf_legend = VGroup(kf_dot, kf_text).arrange(RIGHT, buff=0.1)
         kf_legend.next_to(legend, DOWN, buff=0.15, aligned_edge=LEFT)
         
@@ -97,28 +108,14 @@ class KeyfobProjection(Scene):
             new_dots = VGroup()
             for idx in batch:
                 x, y = keyfob_X[idx]
-                dot = Dot(to_screen(x, y), radius=0.04, color='#FFD700')
+                dot = Dot(to_screen(x, y), radius=0.04, color='#FF5C00')
                 dot.set_opacity(0.9)
                 new_dots.add(dot)
                 keyfob_dots.add(dot)
             
             self.play(FadeIn(new_dots), run_time=0.15)
         
-        self.wait(2)  # the arc is visible
+        self.wait(5)  # the arc is visible — voice-over speaks to this
         
-        # === Phase 3: Annotation ===
-        note = Text(
-            "The keyfob samples arc across\n"
-            "the 'empty' space between clusters.\n"
-            "UMAP cannot be used as an embedding space.",
-            font_size=16, color=YELLOW,
-        )
-        note.to_edge(DOWN, buff=0.3)
-        self.play(Write(note), run_time=1.5)
-        self.wait(4)  # voice-over: "what happened? can it be fixed?"
-        
-        self.play(FadeOut(note), run_time=0.5)
-        self.wait(1)
-        
-        # Exit: everything visible, ready for fade-to-black at concat time
+        # Exit: fade to black
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
