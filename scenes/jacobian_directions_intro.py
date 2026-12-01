@@ -27,7 +27,7 @@ class JacobianDirections(Scene):
 
         # The formula:
         formula = MathTex(
-            r"\text{color}(p) = \mathrm{softmax}\!\left("
+            r"\text{color}(p) = \arg\max_k\!\left("
             r"\left|\frac{\Delta u_i}{\Delta x_k}\right|^2"
             r"\right)_{k=0,1,2}",
             font_size=34, color='#00A1FF',
@@ -64,7 +64,7 @@ class JacobianDirections(Scene):
         rgb_legend.move_to(DOWN * 2.2)
 
         self.play(FadeIn(rgb_legend), run_time=1)
-        self.wait(reading_time("softmax of partial derivatives which feature dominates "
+        self.wait(reading_time("argmax of partial derivatives which feature dominates "
                                "each UMAP direction red green blue white all equal"))
 
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1)
