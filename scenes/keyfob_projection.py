@@ -85,6 +85,19 @@ class KeyfobProjection(Scene):
         self.play(Transform(base_dots, grey_dots), FadeOut(legend), run_time=1.5)
         self.wait(1)
         
+        # Show the API call that produced this projection:
+        code_text = Code(
+            code_string="kf_umap = umap.UMAP.transform(keyfob_scaled)",
+            language="python",
+            font_size=16,
+            background="window",
+            style="monokai",
+        )
+        code_text.to_edge(UP, buff=0.3)
+        code_text.scale(0.8)
+        self.play(FadeIn(code_text), run_time=1)
+        self.wait(1)
+        
         # === Phase 2: Stream keyfob dots ===
         # Subsample for animation (show ~100 dots streaming, not all 2438):
         n_keyfob = len(keyfob_X)
@@ -116,6 +129,10 @@ class KeyfobProjection(Scene):
             self.play(FadeIn(new_dots), run_time=0.15)
         
         self.wait(5)  # the arc is visible — voice-over speaks to this
+        
+        # Fade code and everything out:
+        self.play(FadeOut(code_text), run_time=0.5)
+        self.wait(1)
         
         # Exit: fade to black
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
