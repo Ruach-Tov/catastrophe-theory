@@ -45,7 +45,7 @@ class CS576Presentation(Scene):
         self.play(Write(title), run_time=1.5)
         self.play(FadeIn(subtitle1), run_time=1)
         self.play(FadeIn(credits), run_time=1)
-        self.wait(3)  # hold for voice-over intro
+        self.wait(6)  # hold for voice-over intro
 
         # Fade out title, replace with new title:
         self.play(FadeOut(title), FadeOut(subtitle1), FadeOut(credits), run_time=1)
