@@ -298,5 +298,21 @@ class StoryboardWhitney(Scene):
         )
 
         self.play(Create(green_arrow), Write(whitney55_label), run_time=1.5)
+        self.wait(1)
 
-        self.wait(3)
+        # === Phase 6: White circle at (n=14, m=2) — this project ===
+        # n=14 → row index 13, m=2 → col index 1
+        our_circle = Circle(radius=DOT_R * 4, color=WHITE, stroke_width=2.5)
+        our_circle.move_to(gp(1, 13))  # (m=2, n=14) in 0-indexed
+        our_circle.set_fill(opacity=0)
+
+        asterisk = Text("*", font_size=20, color=WHITE, weight=BOLD)
+        asterisk.move_to(gp(1.5, 13.5))  # slightly up-right of the circle
+
+        self.play(Create(our_circle), Write(asterisk), run_time=1)
+
+        footnote = Text("(* this project)", font_size=14, color=GREY_B)
+        footnote.to_edge(DOWN, buff=0.2)
+        self.play(Write(footnote), run_time=0.8)
+
+        self.wait(5)  # extra hold — let the reader catch up after the rush
