@@ -93,7 +93,7 @@ class CS576Presentation(Scene):
         
         # Show the 10-seed stability panel:
         umap_seeds_img = ImageMobject(f'{PLOTS}/fsk_fm_10seeds_5x2.png')
-        umap_seeds_img.scale_to_fit_width(13)
+        umap_seeds_img.scale_to_fit_height(6.5)  # 5×2 panel is wide (AR=2.5)
         
         self.play(FadeIn(umap_seeds_img), run_time=1.5)
         self.wait(6)  # voice-over about UMAP stability across seeds
@@ -189,7 +189,7 @@ class CS576Presentation(Scene):
         
         # === Transition to 4-way comparison ===
         keyfob_4way_img = ImageMobject(f'{PLOTS}/farmstead_fsk_fm_keyfob_4way.png')
-        keyfob_4way_img.scale_to_fit_width(13)
+        keyfob_4way_img.scale_to_fit_height(6.5)  # fit height (4:1 aspect too wide for width)
         self.play(FadeIn(keyfob_4way_img), run_time=1.5)
         self.wait(8)  # hold for viewer to absorb similarity across all 4 methods
         self.play(FadeOut(keyfob_4way_img), run_time=1)
