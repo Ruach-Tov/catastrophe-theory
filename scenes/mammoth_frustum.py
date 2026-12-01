@@ -37,7 +37,7 @@ class MammothFrustum(ThreeDScene):
 
         # Subsample for performance:
         np.random.seed(8)
-        N_SHOW = 500
+        N_SHOW = 2000
         indices = np.random.choice(len(X3d), N_SHOW, replace=False)
 
         # Normalize to fit left side of screen:
@@ -51,7 +51,7 @@ class MammothFrustum(ThreeDScene):
             x, y, z = pts[i]
             dot = Dot3D(
                 point=np.array([x - 2.5, y, z]),
-                radius=0.03,
+                radius=0.018,
                 color=PART_COLORS[labels[idx]],
             )
             dot.set_opacity(0.7)
@@ -116,7 +116,7 @@ class MammothFrustum(ThreeDScene):
             x, y = X_2d_aligned[idx]
             dot = Dot(
                 point=np.array([x + 3.5, y - 0.3, 0]),
-                radius=0.02,
+                radius=0.012,
                 color=PART_COLORS[labels[idx]],
             )
             dot.set_opacity(0.5)

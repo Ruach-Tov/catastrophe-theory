@@ -118,16 +118,14 @@ class WhatIsUMAP(Scene):
         self.play(FadeIn(M2), FadeIn(m2_full), run_time=0.8)
 
         manifold_def = Text(
-            "A topological space that locally resembles\n"
-            "Euclidean space. Near each point, the data\n"
-            "looks flat — but globally it may curve.",
+            "A topological space that locally\n"
+            "resembles Euclidean space.",
             font_size=20, color=GREY_B,
         )
         manifold_def.next_to(m2_full, RIGHT, buff=0.5)
         self.play(FadeIn(manifold_def), run_time=1)
         self.wait(reading_time(
-            "A topological space that locally resembles Euclidean space "
-            "Near each point the data looks flat but globally it may curve"))
+            "A topological space that locally resembles Euclidean space"))
         
         # Definition fades, word STAYS (now U and M are both visible):
         self.play(FadeOut(manifold_def), run_time=0.8)
