@@ -92,8 +92,8 @@ class StoryboardWhitney(Scene):
         caption_group = VGroup(caption, caption_sub)
         caption_group.to_edge(UP, buff=0.15)
 
-        self.play(FadeIn(caption_group), run_time=2)
-        self.wait(reading_time("Whitney Survey of Singularity Theory for Mappings"))
+        self.play(FadeIn(caption_group), run_time=1.5)
+        self.wait(0.5)  # title stays on screen — reader will keep up
 
         # Phase 2: Blue contour around m=1 column
         # with shaded background + open top
@@ -273,7 +273,7 @@ class StoryboardWhitney(Scene):
             MathTex(r"f \text{ with isolated singular pts}", font_size=20, color='#FF5C00'),
             MathTex(r"m = 2n - 1", font_size=22, color='#FF5C00'),
         ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
-        whitney44_cite.move_to(gp(N_COLS + 2, 8))  # right of grid, bottom at ~n=8
+        whitney44_cite.move_to(gp(N_COLS + 3, 8))  # further right of grid, bottom at ~n=8
 
         self.play(Write(whitney44_cite), run_time=1.5)
         self.wait(reading_time("H. Whitney 1944 isolated singular points"))
