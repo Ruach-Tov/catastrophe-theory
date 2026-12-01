@@ -1,0 +1,119 @@
+{
+  "project": "CS576 Presentation \u2014 Evaluating UMAP as a Projection onto the Plane",
+  "narrator": "Heath Hunnicutt",
+  "output_dir": "~/recordings/cs576/",
+  "scenes": [
+    {
+      "id": 1,
+      "name": "CS576Presentation",
+      "module": "cs576_presentation",
+      "duration_s": 107.0,
+      "text": "Title sequence, waterfall, seeds, keyfob dots, 4-way, J_\u0394 6-panel, cube/box, entropy",
+      "source_mp4": "media/videos/cs576_presentation/480p15/CS576Presentation.mp4"
+    },
+    {
+      "id": 2,
+      "name": "KeyfobProjection",
+      "module": "keyfob_projection",
+      "duration_s": 18.1,
+      "text": "Seed=42 embedding, desaturate, code snippet, orange keyfob dots stream in",
+      "source_mp4": "media/videos/keyfob_projection/480p15/KeyfobProjection.mp4"
+    },
+    {
+      "id": 3,
+      "name": "WhatIsUMAP",
+      "module": "what_is_umap",
+      "duration_s": 66.1,
+      "text": "What is UMAP? Citation, vertical acronym with definitions, for Dimension Reduction",
+      "source_mp4": "media/videos/what_is_umap/480p15/WhatIsUMAP.mp4"
+    },
+    {
+      "id": 4,
+      "name": "PCAvsUMAPReveal",
+      "module": "pca_vs_umap_reveal",
+      "duration_s": 45.9,
+      "text": "PCA vs UMAP two-column, progressive truth, spring+SGD=simulated annealing, splatterer",
+      "source_mp4": "media/videos/pca_vs_umap_reveal/480p15/PCAvsUMAPReveal.mp4"
+    },
+    {
+      "id": 5,
+      "name": "MammothFrustum",
+      "module": "mammoth_frustum",
+      "duration_s": 14.9,
+      "text": "500 Dot3D mammoth point cloud, blue frustum, seed=8 UMAP embedding",
+      "source_mp4": "media/videos/mammoth_frustum/480p15/MammothFrustum.mp4"
+    },
+    {
+      "id": 6,
+      "name": "DiscreteJacobian",
+      "module": "discrete_jacobian_intro",
+      "duration_s": 75.9,
+      "text": "J_\u0394 formula, 2\u00d73 matrix, pseudocode, G=J_\u0394\u1d40 J_\u0394, eigenvalues, FSK/FM 6-panel",
+      "source_mp4": "media/videos/discrete_jacobian_intro/480p15/DiscreteJacobian.mp4"
+    },
+    {
+      "id": 7,
+      "name": "JacobianDirections",
+      "module": "jacobian_directions_intro",
+      "duration_s": 37.7,
+      "text": "Softmax formula, RGB legend, mammoth directional decomposition",
+      "source_mp4": "media/videos/jacobian_directions_intro/480p15/JacobianDirections.mp4"
+    },
+    {
+      "id": 8,
+      "name": "StoryboardWhitney",
+      "module": "storyboard_whitney",
+      "duration_s": 30.7,
+      "text": "n\u00d7m lattice, Morse/Whitney citations, green (2,2), white (14,2), this project",
+      "source_mp4": "media/videos/storyboard_whitney/480p15/StoryboardWhitney.mp4"
+    },
+    {
+      "id": 9,
+      "name": "ArnoldIntro",
+      "module": "arnold_intro",
+      "duration_s": 16.6,
+      "text": "Book cover + citation",
+      "source_mp4": "media/videos/arnold_intro/480p15/ArnoldIntro.mp4"
+    },
+    {
+      "id": 10,
+      "name": "ArnoldFigure1",
+      "module": "arnold_figure1",
+      "duration_s": 0,
+      "text": "Sphere projection with trails",
+      "source_mp4": "media/videos/arnold_figure1/480p15/ArnoldFigure1.mp4"
+    },
+    {
+      "id": 11,
+      "name": "WhitneyFold",
+      "module": "whitney_fold",
+      "duration_s": 0,
+      "text": "The fold \u2014 Whitney first singularity",
+      "source_mp4": "media/videos/whitney_fold/480p15/WhitneyFold.mp4"
+    },
+    {
+      "id": 12,
+      "name": "GeometricExperiments",
+      "module": "geometric_experiments",
+      "duration_s": 18.0,
+      "text": "Thinness suite J_\u0394 (15s)",
+      "source_mp4": "media/videos/geometric_experiments/480p15/GeometricExperiments.mp4"
+    },
+    {
+      "id": 13,
+      "name": "RubiksUMAP",
+      "module": "rubiks_umap",
+      "duration_s": 40.9,
+      "text": "Cube/box spin, project, marble vs cross",
+      "source_mp4": "media/videos/rubiks_umap/480p15/RubiksUMAP.mp4"
+    },
+    {
+      "id": 14,
+      "name": "CubeBoxPost",
+      "module": "geometric_experiments",
+      "duration_s": 0,
+      "text": "Cube/box directions (25s), entropy heatmap, entropy histograms (25s)",
+      "source_mp4": "media/videos/geometric_experiments/480p15/CubeBoxPost.mp4"
+    }
+  ]
+}
