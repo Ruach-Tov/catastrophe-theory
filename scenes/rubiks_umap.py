@@ -132,6 +132,8 @@ def segment_rubiks_umap(scene):
         frustum.save_state()
         frustum.set_opacity(0)
         scene.play(Restore(frustum), run_time=0.8)
+        scene.wait(1.0)   # causal beat (Heath): the projector exists FIRST,
+                          # visibly projecting — THEN its projection appears
         scene.play(em.animate.set_opacity(1), run_time=2.0)
         scene.play(FadeOut(frustum, run_time=0.6))
         scene.wait(0.4)
