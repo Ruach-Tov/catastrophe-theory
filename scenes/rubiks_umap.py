@@ -51,6 +51,9 @@ def solid_cube(side, origin, skip=()):
             continue
         sq = Square(side_length=side, fill_color=RUBIK[color],
                     fill_opacity=1.0, stroke_width=0.5, stroke_color=GREY_D)
+        sq.set_shade_in_3d(True)   # cairo depth-sort: without this the camera
+                                   # draws faces in insertion order and the cube
+                                   # shows its INTERIOR (Heath's screenshot bug)
         if ax == 0:
             sq.rotate(PI / 2, axis=UP)
         elif ax == 1:
