@@ -45,7 +45,12 @@ class WhatIsUMAP(Scene):
 
         self.play(FadeIn(citation), run_time=1.5)
         self.wait(reading_time("McInnes Healy Melville UMAP Uniform Manifold Approximation Projection for Dimension Reduction"))
-        self.play(FadeOut(citation), run_time=1)
+
+        cite_count = Text("14,500+ citations", font_size=20, color=GREY)
+        cite_count.next_to(cite_venue, DOWN, buff=0.3)
+        self.play(FadeIn(cite_count), run_time=0.5)
+        self.wait(1.5)
+        self.play(FadeOut(citation), FadeOut(cite_count), run_time=1)
 
         # === Phase 2: Arrange vertically, expand acronym ===
 
