@@ -82,11 +82,11 @@ class WhatIsUMAP(Scene):
         self.play(Write(P), run_time=0.3)
         self.wait(0.5)
 
-        self.play(Write(u_full), run_time=0.5)
-        self.play(Write(m_full), run_time=0.5)
-        self.play(Write(a_full), run_time=0.5)
-        self.play(Write(p_full), run_time=0.5)
-        self.wait(2)
+        self.play(Write(u_full), run_time=0.35)
+        self.play(Write(m_full), run_time=0.35)
+        self.play(Write(a_full), run_time=0.35)
+        self.play(Write(p_full), run_time=0.35)
+        self.wait(1.4)
 
         # === Phase 3: Fade all except "Uniform", show definition ===
         # Keep U + u_full IN PLACE (where they are in the acronym layout)
@@ -112,7 +112,7 @@ class WhatIsUMAP(Scene):
             "on a Riemannian manifold"))
         
         # Definition fades, word STAYS:
-        self.play(FadeOut(uniform_def), run_time=0.8)
+        self.play(FadeOut(uniform_def), run_time=0.55)
 
         # === Phase 4: "Manifold" reappears in its original position ===
         M2 = Text("M", font_size=44, color='#00A1FF', weight=BOLD)
@@ -120,7 +120,7 @@ class WhatIsUMAP(Scene):
         M2.move_to(M.get_center())
         m2_full.next_to(M2, RIGHT, buff=0.08)
 
-        self.play(FadeIn(M2), FadeIn(m2_full), run_time=0.8)
+        self.play(FadeIn(M2), FadeIn(m2_full), run_time=0.55)
 
         manifold_def = Text(
             "A topological space that locally\n"
@@ -133,7 +133,7 @@ class WhatIsUMAP(Scene):
             "A topological space that locally resembles Euclidean space"))
         
         # Definition fades, word STAYS (now U and M are both visible):
-        self.play(FadeOut(manifold_def), run_time=0.8)
+        self.play(FadeOut(manifold_def), run_time=0.55)
 
         # === Phase 5: "Approximation" in its original position ===
         A2 = Text("A", font_size=44, color='#00A1FF', weight=BOLD)
@@ -141,15 +141,15 @@ class WhatIsUMAP(Scene):
         A2.move_to(A.get_center())
         a2_full.next_to(A2, RIGHT, buff=0.08)
 
-        self.play(FadeIn(A2), FadeIn(a2_full), run_time=0.8)
+        self.play(FadeIn(A2), FadeIn(a2_full), run_time=0.55)
 
         approx_sub = Text("Approximating a Manifold", font_size=24, color=GREY_B)
         approx_sub.next_to(a2_full, RIGHT, buff=0.5)
         self.play(Write(approx_sub), run_time=1)
-        self.wait(2)
+        self.wait(1.4)
 
         # Definition fades, word STAYS (now U, M, A visible):
-        self.play(FadeOut(approx_sub), run_time=0.8)
+        self.play(FadeOut(approx_sub), run_time=0.55)
 
         # === Phase 6: "Projection" in its original position ===
         # Now all four words are on screen: the acronym is reconstructed
@@ -158,8 +158,8 @@ class WhatIsUMAP(Scene):
         P2.move_to(P.get_center())
         p2_full.next_to(P2, RIGHT, buff=0.08)
 
-        self.play(FadeIn(P2), FadeIn(p2_full), run_time=0.8)
-        self.wait(1)
+        self.play(FadeIn(P2), FadeIn(p2_full), run_time=0.55)
+        self.wait(0.7)
 
         # "for Dimension Reduction" appears below — completing the paper title:
         dim_red = Text("for Dimension Reduction", font_size=28, color=GREY_B)

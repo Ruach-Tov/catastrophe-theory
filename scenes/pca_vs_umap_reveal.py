@@ -71,7 +71,7 @@ class PCAvsUMAPReveal(Scene):
         umap_all.align_to(RIGHT * 1.5, LEFT)
         
         self.play(FadeIn(umap_all), run_time=2)
-        self.wait(3)
+        self.wait(8)
         
         # === The reveal — clear the stage ===
         self.play(
