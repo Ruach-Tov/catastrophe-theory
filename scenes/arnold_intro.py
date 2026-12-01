@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import manim_merkle_hash
 manim_merkle_hash.install()
 
-from ruach_manim import reading_time
+from ruach_manim import text_stack, reading_time
 from manim import *
 import numpy as np
 
@@ -26,18 +26,18 @@ class ArnoldIntro(Scene):
         cover.scale_to_fit_height(5)
         cover.move_to(LEFT * 3)
 
-        citation = VGroup(
-            Text("Vladimir I. Arnol'd", font_size=24, color=WHITE),
-            Text(" ", font_size=6),
-            Text("Catastrophe Theory", font_size=28, color='#00A1FF', weight=BOLD),
-            Text("Third Edition", font_size=18, color=GREY_B),
-            Text(" ", font_size=6),
-            Text("Springer-Verlag, 1992", font_size=16, color=GREY),
-            Text(" ", font_size=10),
-            Text("Originally: Теория катастроф", font_size=14, color=GREY_D),
-            Text("Moscow, 1983", font_size=14, color=GREY_D),
-        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        citation.move_to(RIGHT * 2.5)
+        # Mixed-size block via ruach_manim.text_stack — per-line pitch
+        # proportional to each line's own font size (code_block's fixed
+        # pitch is for code; citations want proportional leading).
+        citation = text_stack([
+            ("Vladimir I. Arnol'd", {'font_size': 24, 'color': WHITE}),
+            ("Catastrophe Theory", {'font_size': 28, 'color': '#00A1FF', 'weight': BOLD}),
+            ("Third Edition", {'font_size': 18, 'color': GREY_B}),
+            ("Springer-Verlag, 1992", {'font_size': 16, 'color': GREY}),
+            None,
+            ("Originally: Теория катастроф", {'font_size': 14, 'color': GREY_D}),
+            ("Moscow, 1983", {'font_size': 14, 'color': GREY_D}),
+        ], x_left=1.2, y_top=2.0)
 
         self.play(FadeIn(cover), run_time=1.5)
         self.play(FadeIn(citation), run_time=1.5)
