@@ -29,7 +29,8 @@ N_SHOW = 2500
 METHODS = ['umap', 'tsne', 'trimap', 'pacmap']
 LABELS = {'umap': 'UMAP', 'tsne': 't-SNE', 'trimap': 'TriMap', 'pacmap': 'PaCMAP'}
 VERDICTS = {'umap': 'marbles / unfolds', 'tsne': 'shatters',
-            'trimap': 'refuses to unfold', 'pacmap': 'splits the difference'}
+            'trimap': 'smoothly projects the\noverlapping branch cuts',
+            'pacmap': 'smoothly projects the\noverlapping branch cuts'}
 
 
 def pcloud2d(E, cols, scale, origin):
@@ -48,11 +49,13 @@ class MethodsBRoll(Scene):
         rng = np.random.default_rng(1163890791)
 
         clouds, labels = {}, {}
+        panel_registry, panel_idx = {}, {}
         for obj, colfile in (('rubiks_cube', 'rubiks_cube_colors'),
                              ('openbox', 'openbox_colors')):
             C = json.load(open(DATA / f'{colfile}.json'))
             idx = rng.choice(len(C), size=min(N_SHOW, len(C)), replace=False)
             for m in METHODS:
+                panel_idx[(obj, m)] = idx
                 E = np.array(json.load(open(DATA / f'{obj}_{m}2d.json')))
                 # scale each embedding to a common visual radius:
                 Ec = E[idx] if len(E) > max(idx) else E
@@ -69,10 +72,13 @@ class MethodsBRoll(Scene):
 
         for m in METHODS:
             header = Text(LABELS[m], font_size=26, color=WHITE).move_to([col_x[m], 3.3, 0])
-            verdict = Text(VERDICTS[m], font_size=15, color=GREY_B).next_to(header, DOWN, buff=0.12)
-            panels = [pcloud2d(*clouds[(obj, m)][:2], clouds[(obj, m)][2],
-                               np.array([col_x[m], row_y[obj], 0]))
-                      for obj in ('rubiks_cube', 'openbox')]
+            verdict = Text(VERDICTS[m], font_size=12, color=GREY_B).next_to(header, DOWN, buff=0.12)
+            panels = []
+            for obj in ('rubiks_cube', 'openbox'):
+                pm = pcloud2d(*clouds[(obj, m)][:2], clouds[(obj, m)][2],
+                              np.array([col_x[m], row_y[obj], 0]))
+                panel_registry[(obj, m)] = pm
+                panels.append(pm)
             self.play(FadeIn(header, run_time=0.5))
             self.play(FadeIn(panels[0], run_time=1.0), FadeIn(panels[1], run_time=1.0))
             self.play(FadeIn(verdict, run_time=0.5))
@@ -80,3 +86,35 @@ class MethodsBRoll(Scene):
 
         self.wait(reading_time('four loss functions, four personalities — only the '
                                'locally-driven methods find the cross when topology permits'))
+
+        # ── PHASE 2 (Heath): switch the view to the local entropy of the
+        # principal-component index — the J_Delta-based ACA instrument
+        # mavchin renders for FSK/FM — on the SAME eight embeddings.
+        # Teal = coherent dominant axis among neighbors; rose = incoherent
+        # (the marbling/branch-cut signature). Panels crossfade in place.
+        def entropy_rgba(h):
+            # teal (#009988) -> grey (#999999) -> rose (#EE3377), h in [0,1]
+            import numpy as _np
+            t, g, r = _np.array([0.0, 0.6, 0.53]), _np.array([0.6, 0.6, 0.6]),                       _np.array([0.93, 0.2, 0.47])
+            c = _np.where(h < 0.5, t + (g - t) * (h / 0.5)[..., None] if False else 0, 0)
+            # simple two-segment lerp:
+            if h < 0.5:
+                c = t + (g - t) * (h / 0.5)
+            else:
+                c = g + (r - g) * ((h - 0.5) / 0.5)
+            return _np.array([c[0], c[1], c[2], 1.0])
+
+        phase2_title = Text('local entropy of the principal-component index  '
+                            '(teal = coherent, rose = incoherent)',
+                            font_size=18, color=WHITE).move_to([0, -3.55, 0])
+        anims = []
+        for (obj, m), pm in panel_registry.items():
+            H = np.array(json.load(open(DATA / f'{obj}_{m}_entropy.json')))
+            Hs = H[panel_idx[(obj, m)]]
+            new_pm = pm.copy()
+            new_pm.rgbas = np.array([entropy_rgba(h) for h in Hs])
+            anims.append(Transform(pm, new_pm))
+        self.play(*anims, FadeIn(phase2_title), run_time=2.0)
+        self.wait(reading_time('the instrument tells the same story: coherent teal '
+                               'petals on the open box; rose incoherence wherever '
+                               'the closed surface was folded together'))
