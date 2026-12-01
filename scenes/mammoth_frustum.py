@@ -64,7 +64,7 @@ class MammothFrustum(ThreeDScene):
 
         self.play(Write(title), run_time=1)
         self.play(Create(mammoth_dots), run_time=2)
-        self.wait(3)  # static hold — voice-over describes the mammoth
+        self.wait(6)  # static hold — voice-over describes the mammoth
 
         # Frustum (fixed in frame — screen space):
         src_s = np.array([-1.0, -0.3, 0])
@@ -133,5 +133,12 @@ class MammothFrustum(ThreeDScene):
         self.play(emb_dots.animate.set_opacity(0.5), run_time=2.0)
         self.play(FadeOut(frustum), run_time=0.6)
 
-        self.wait(3)
+        # Dataset reference:
+        ref = Text("PAIR-code/understanding-umap mammoth (10K pts, 11 regions)",
+                   font_size=12, color=GREY_D)
+        self.add_fixed_in_frame_mobjects(ref)
+        ref.to_edge(DOWN, buff=0.2)
+        self.play(FadeIn(ref), run_time=0.5)
+
+        self.wait(6)
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
