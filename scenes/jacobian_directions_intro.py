@@ -69,16 +69,16 @@ class JacobianDirections(Scene):
 
         self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1)
 
-        # === Apply to FSK/FM data ===
-        PLOTS = '/home/heath/Ruach-Tov/research/Modulation/datasets'
+        # === Apply to the mammoth (3D → RGB maps naturally) ===
+        MAMMOTH = '/home/heath/Ruach-Tov/research/Modulation/datasets/mammoth'
 
-        applied = Text("Applied to FSK/FM (seed=42, 14 features):", font_size=22, color=WHITE)
+        applied = Text("Applied to the Mammoth (3D → 2D, seed=8):", font_size=22, color=WHITE)
         self.play(Write(applied), run_time=1)
         self.wait(1)
         self.play(FadeOut(applied), run_time=0.5)
 
         # Show the directional decomposition plot:
-        dirs_img = ImageMobject(f'{PLOTS}/fsk_fm_jacobian_directions.png')
+        dirs_img = ImageMobject(f'{MAMMOTH}/mammoth_jacobian_directions_seed8.png')
         dirs_img.scale_to_fit_width(13)
         self.play(FadeIn(dirs_img), run_time=1.5)
         self.wait(10)  # hold for voice-over
