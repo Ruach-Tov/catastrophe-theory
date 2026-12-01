@@ -25,7 +25,7 @@ class FutureDirections(Scene):
         entropy_img = ImageMobject(f'{PLOTS}/fsk_fm_directional_entropy_hist.png')
         entropy_img.scale_to_fit_height(6.5)
         self.play(FadeIn(entropy_img), run_time=1.5)
-        self.wait(12)  # linger while voice-over discusses
+        self.wait(32)  # linger while voice-over discusses
         self.play(FadeOut(entropy_img), run_time=1)
 
         # === Future Directions ===
