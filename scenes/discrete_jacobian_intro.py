@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import manim_merkle_hash
 manim_merkle_hash.install()
 
-from ruach_manim import reading_time
+from ruach_manim import reading_time, code_block
 from manim import *
 import numpy as np
 
@@ -31,36 +31,37 @@ class DiscreteJacobian(Scene):
         self.play(FadeOut(title), FadeOut(subtitle), run_time=1)
 
         # === Pseudocode ===
-        code_group = VGroup(
-            Text("# For each point p in the UMAP embedding:", font_size=14, color=GREY_B, font="Monospace"),
-            Text("delta = zeros(n_features, 2)", font_size=16, color=WHITE, font="Monospace"),
-            Text("", font_size=4),
-            Text("for neighbor in nearest(p, k=20):", font_size=16, color='#00A1FF', font="Monospace"),
-            Text("    df = neighbor.features - p.features", font_size=16, color=WHITE, font="Monospace"),
-            Text("    du = neighbor.umap    - p.umap", font_size=16, color=WHITE, font="Monospace"),
-            Text("    w  = 1 / distance(neighbor, p)", font_size=14, color=GREY_B, font="Monospace"),
-            Text("    delta += w * outer(du, df)", font_size=16, color=WHITE, font="Monospace"),
-            Text("", font_size=4),
-            Text("J_delta = delta / sum(weights)", font_size=16, color='#FF5C00', font="Monospace"),
-        ).arrange(DOWN, buff=0.18, aligned_edge=LEFT)
-        code_group.move_to(LEFT * 0.5 + UP * 0.3)
+        # Fixed-pitch typesetting via ruach_manim.code_block — arrange(DOWN)
+        # spaces glyph BOUNDING BOXES (heights vary 0.12-0.22 with content at
+        # fs=16) so baselines wobble/overlap, and Text('') spacers have zero
+        # height. code_block places lines at terminal-style fixed pitch,
+        # None = blank line, and preserves indentation (Text drops leading
+        # whitespace; the helper converts it to x-offset).
+        code_group = code_block([
+            ("# For each point p in the UMAP embedding:", {'font_size': 14, 'color': GREY_B}),
+            ("delta = zeros(n_features, 2)", {'color': WHITE}),
+            None,
+            ("for neighbor in nearest(p, k=20):", {'color': '#00A1FF'}),
+            ("    df = neighbor.features - p.features", {'color': WHITE}),
+            ("    du = neighbor.umap    - p.umap", {'color': WHITE}),
+            ("    w  = 1 / distance(neighbor, p)", {'font_size': 14, 'color': GREY_B}),
+            ("    delta += w * outer(du, df)", {'color': WHITE}),
+            None,
+            ("J_delta = delta / sum(weights)", {'color': '#FF5C00'}),
+        ], font_size=16, x_left=-3.2, y_top=1.6)
 
-        # Reveal line by line:
+        # Reveal line by line (code_block returns only real lines):
         for mob in code_group:
-            if hasattr(mob, 'text') and mob.text.strip():
-                self.play(FadeIn(mob), run_time=0.4)
-            else:
-                self.add(mob)
+            self.play(FadeIn(mob), run_time=0.4)
 
         self.wait(3)
 
         # === Annotation: what J_Δ gives us ===
-        annotation = VGroup(
-            Text("J_Δ is a (2 × n_features) matrix at each point", font_size=18, color=GREY_B),
-            Text("It tells us: how does UMAP respond", font_size=18, color=WHITE),
-            Text("to changes in each feature dimension?", font_size=18, color=WHITE),
-        ).arrange(DOWN, buff=0.1, aligned_edge=LEFT)
-        annotation.next_to(code_group, DOWN, buff=0.5, aligned_edge=LEFT)
+        annotation = code_block([
+            ("J_Δ is a (2 × n_features) matrix at each point", {'color': GREY_B, 'font': 'sans-serif'}),
+            ("It tells us: how does UMAP respond", {'color': WHITE, 'font': 'sans-serif'}),
+            ("to changes in each feature dimension?", {'color': WHITE, 'font': 'sans-serif'}),
+        ], font_size=18, x_left=-3.2, y_top=code_group.get_bottom()[1] - 0.5)
 
         self.play(FadeIn(annotation), run_time=1)
         self.wait(reading_time("J delta is a 2 by n features matrix at each point "

@@ -296,3 +296,53 @@ def make_activation_boundary(weight, bias, x_range=(-3, 3), y_range=(-3, 3)):
             end = np.array([x_cross, y_range[1], 0])
         return Line(start, end, color=ArnoldColors.FOLD, stroke_width=2)
     return None
+
+
+def code_block(lines, font_size=16, pitch=None, blank_pitch=0.6, x_left=0.0, y_top=0.0):
+    """Fixed-pitch code layout — the typesetting fix for arrange(DOWN) wobble.
+
+    manim Text bounding boxes vary with glyph content (an 'x'-only line is
+    h=0.12, a line with parens/descenders h=0.22 at font_size=16), so
+    VGroup.arrange(DOWN, buff=...) produces wobbly baselines and crowding;
+    empty Text('') has ZERO height so spacers do nothing. This helper places
+    each line at a FIXED pitch like a terminal: line i sits at
+    y_top - (cumulative pitch), LEFT edges aligned at x_left.
+
+    lines: list of (text, kwargs_dict) or plain strings or None for a blank
+           line (consumes blank_pitch * pitch of vertical space, no mobject).
+    pitch: baseline-to-baseline distance; default 1.9 * height of a reference
+           glyph line at font_size (ascender+descender+comfortable lead).
+    Returns VGroup of only the REAL lines (safe to iterate for reveals).
+    """
+    from manim import Text, VGroup, LEFT
+    import numpy as np
+    ref = Text("Apgjy|()", font_size=font_size, font="Monospace")
+    if pitch is None:
+        pitch = ref.height * 1.9
+    group = VGroup()
+    y = y_top
+    for item in lines:
+        if item is None:
+            y -= pitch * blank_pitch
+            continue
+        if isinstance(item, str):
+            text, kw = item, {}
+        else:
+            text, kw = item
+        kw.setdefault('font', 'Monospace')
+        kw.setdefault('font_size', font_size)
+        # manim Text drops leading whitespace — convert indentation to an
+        # x-offset (measured in reference 'M' advance widths):
+        stripped = text.lstrip(' ')
+        n_indent = len(text) - len(stripped)
+        char_w = Text('MM', font=kw['font'], font_size=kw['font_size']).width / 2
+        t = Text(stripped if stripped else ' ', **kw)
+        indent_dx = n_indent * char_w
+        # place by LEFT edge and CAP line: top of line box at current y
+        t.move_to(np.array([x_left + indent_dx, y, 0]), aligned_edge=LEFT)
+        t.shift((y - t.get_top()[1]) * np.array([0., 1., 0.]) * 0)  # left-aligned; vertical via next line
+        top = t.get_top()[1]
+        t.shift(np.array([0., y - top, 0.]))
+        group.add(t)
+        y -= pitch
+    return group
