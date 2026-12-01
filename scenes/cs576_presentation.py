@@ -191,7 +191,7 @@ class CS576Presentation(Scene):
         keyfob_4way_img = ImageMobject(f'{PLOTS}/farmstead_fsk_fm_keyfob_4way.png')
         keyfob_4way_img.scale_to_fit_width(13)
         self.play(FadeIn(keyfob_4way_img), run_time=1.5)
-        self.wait(6)  # voice-over about all 4 methods struggling
+        self.wait(8)  # hold for viewer to absorb similarity across all 4 methods
         self.play(FadeOut(keyfob_4way_img), run_time=1)
 
         # === Transition to J_Δ 6-panel ===
