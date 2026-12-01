@@ -1,11 +1,11 @@
 """
-CS576 Presentation — Cognitive SDRx: Evaluating UMAP as a Projection.
+CS576 Presentation -- Cognitive SDRx: Evaluating UMAP as a Projection.
 
 10-minute presentation for CS576 Machine Learning, Fall 2026.
 Purdue University Fort Wayne. Team P7, Heath Hunnicutt.
 
 Sections:
-  1. Title sequence (title → subtitle → morph)
+  1. Title sequence (title -> subtitle -> morph)
   2. Keyfob waterfall
   3. FSK/FM UMAP embedding with keyfob projection
   4. Cube vs Open Box directional decomposition
@@ -23,12 +23,12 @@ import numpy as np
 
 
 class CS576Presentation(Scene):
-    """Full CS576 presentation — black background, voice-over synced."""
+    """Full CS576 presentation -- black background, voice-over synced."""
 
     def construct(self):
-        # ═══════════════════════════════════════════════════
+        # ===================================================
         # SECTION 1: Title Sequence
-        # ═══════════════════════════════════════════════════
+        # ===================================================
 
         title = Text("Cognitive SDRx", font_size=42, color=WHITE)
         subtitle1 = Text("Automatic Modulation Classification\nfor Radio Signals",
@@ -36,7 +36,7 @@ class CS576Presentation(Scene):
         subtitle1.next_to(title, DOWN, buff=0.4)
         
         team = Text("Team P7. Heath Hunnicutt", font_size=20, color=GREY)
-        course = Text("CS576 — Machine Learning — Fall 2026", font_size=18, color=GREY)
+        course = Text("CS576 -- Machine Learning -- Fall 2026", font_size=18, color=GREY)
         university = Text("Purdue University Fort Wayne", font_size=18, color=GREY)
         
         credits = VGroup(team, course, university).arrange(DOWN, buff=0.15)
@@ -63,9 +63,9 @@ class CS576Presentation(Scene):
 
         self.play(FadeOut(title2), run_time=1)
 
-        # ═══════════════════════════════════════════════════
-        # SECTION 2: Keyfob Waterfall — actual SDR capture
-        # ═══════════════════════════════════════════════════
+        # ===================================================
+        # SECTION 2: Keyfob Waterfall -- actual SDR capture
+        # ===================================================
 
         # Show the actual keyfob SAW transient spectrogram:
         MODULATION = '/home/heath/Ruach-Tov/research/Modulation/datasets'
@@ -85,151 +85,83 @@ class CS576Presentation(Scene):
 
         self.play(FadeOut(burst_img), run_time=1)
 
-        # ═══════════════════════════════════════════════════
-        # SECTION 3: FSK/FM UMAP — seed stability then keyfob
-        # ═══════════════════════════════════════════════════
+        # SECTION 3: Pipeline diagram -- PCA swaps to UMAP
 
         PLOTS = '/home/heath/Ruach-Tov/research/Modulation/datasets'
-        
-        # Show the 10-seed stability panel:
-        umap_seeds_img = ImageMobject(f'{PLOTS}/fsk_fm_10seeds_5x2.png')
-        umap_seeds_img.scale_to_fit_height(6.5)  # 5×2 panel is wide (AR=2.5)
-        
-        self.play(FadeIn(umap_seeds_img), run_time=1.5)
-        self.wait(6)  # voice-over about UMAP stability across seeds
 
-        self.play(FadeOut(umap_seeds_img), run_time=1)
-        
-        # === 0:42 — Keyfob projection (inline from keyfob_projection.py logic) ===
-        
-        import json as _json
-        with open(f'{PLOTS}/keyfob_umap_coords.json') as _f:
-            _coords = _json.load(_f)
-        
-        base_X = np.array(_coords['base_X_2d'])
-        base_labels = _coords['base_labels']
-        keyfob_X = np.array(_coords['keyfob_umap'])
-        
-        # Map to screen coords:
-        all_pts = np.vstack([base_X, keyfob_X])
-        cx, cy = all_pts[:, 0].mean(), all_pts[:, 1].mean()
-        scale = 5.0 / max(all_pts[:, 0].max() - all_pts[:, 0].min(),
-                           all_pts[:, 1].max() - all_pts[:, 1].min())
-        
-        def to_screen(x, y):
-            return np.array([(x - cx) * scale, (y - cy) * scale, 0])
-        
-        CLASS_COLORS = {
-            '2-FSK': '#e6194B', '4-FSK': '#f58231', 'MSK': '#ffe119', 'GFSK': '#bfef45',
-            'NBFM (synth)': '#3cb44b', 'WBFM (synth)': '#42d4f4',
-            'NBFM (real OTA)': '#4363d8', 'WBFM (real OTA)': '#911eb4',
-        }
-        
-        base_dots = VGroup()
-        for i, (x, y) in enumerate(base_X):
-            label = base_labels[i]
-            color = CLASS_COLORS.get(label, WHITE)
-            dot = Dot(to_screen(x, y), radius=0.03, color=color)
-            dot.set_opacity(0.6)
-            base_dots.add(dot)
-        
-        legend = VGroup()
-        for cls, color in CLASS_COLORS.items():
-            d = Dot(ORIGIN, radius=0.06, color=color)
-            t = Text(cls, font_size=10, color=color)
-            legend.add(VGroup(d, t).arrange(RIGHT, buff=0.1))
-        legend.arrange(DOWN, buff=0.08, aligned_edge=LEFT)
-        legend.to_corner(UL, buff=0.3).set_opacity(0.8)
-        
-        self.play(Create(base_dots), run_time=2)
-        self.play(FadeIn(legend), run_time=0.5)
-        self.wait(3)
-        
-        # Desaturate:
-        grey_dots = VGroup()
-        for dot in base_dots:
-            gd = dot.copy(); gd.set_color(GREY_D); gd.set_opacity(0.3)
-            grey_dots.add(gd)
-        self.play(Transform(base_dots, grey_dots), FadeOut(legend), run_time=1.5)
-        self.wait(1)
-        
-        # Show the API call:
-        code_text = Code(
-            code_string="kf_umap = umap.UMAP.transform(keyfob_scaled)",
-            language="python", background="window", formatter_style="monokai",
-        )
-        code_text.to_edge(UP, buff=0.3).scale(0.8)
-        self.play(FadeIn(code_text), run_time=1)
-        self.wait(1)
-        
-        # Stream keyfob dots:
-        n_keyfob = len(keyfob_X)
-        step = max(1, n_keyfob // 150)
-        keyfob_indices = list(range(0, n_keyfob, step))[:150]
-        
-        kf_legend = VGroup(
-            Dot(ORIGIN, radius=0.06, color='#FF5C00'),
-            Text("Keyfob (unseen)", font_size=10, color='#FF5C00')
-        ).arrange(RIGHT, buff=0.1)
-        kf_legend.next_to(code_text, DOWN, buff=0.3, aligned_edge=LEFT)
-        self.play(FadeIn(kf_legend), run_time=0.5)
-        
-        for batch_start in range(0, len(keyfob_indices), 10):
-            batch = keyfob_indices[batch_start:batch_start + 10]
-            new_dots = VGroup(*[
-                Dot(to_screen(*keyfob_X[idx]), radius=0.04, color='#FF5C00').set_opacity(0.9)
-                for idx in batch
-            ])
-            self.play(FadeIn(new_dots), run_time=0.15)
-        
-        self.wait(5)
-        self.play(FadeOut(code_text), FadeOut(kf_legend), run_time=0.5)
-        self.wait(1)
-        self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
-        
-        # === Transition to 4-way comparison ===
-        keyfob_4way_img = ImageMobject(f'{PLOTS}/farmstead_fsk_fm_keyfob_4way.png')
-        keyfob_4way_img.scale_to_fit_height(6.5)  # fit height (4:1 aspect too wide for width)
-        self.play(FadeIn(keyfob_4way_img), run_time=1.5)
-        self.wait(8)  # hold for viewer to absorb similarity across all 4 methods
-        self.play(FadeOut(keyfob_4way_img), run_time=1)
+        # Data -> PCA -> MLP (the original pipeline):
+        box_data = Rectangle(width=2, height=0.8, color=WHITE, stroke_width=2)
+        box_pca = Rectangle(width=2, height=0.8, color='#00A1FF', stroke_width=2)
+        box_mlp = Rectangle(width=2, height=0.8, color=WHITE, stroke_width=2)
 
-        # === Transition to J_Δ 6-panel ===
-        jac_img = ImageMobject(f'{PLOTS}/fsk_fm_jacobian_6panel.png')
-        jac_img.scale_to_fit_width(13)
-        self.play(FadeIn(jac_img), run_time=1.5)
-        self.wait(8)  # voice-over: "spoiler... we develop J_Δ..."
-        self.play(FadeOut(jac_img), run_time=1)
+        txt_data = Text("Data", font_size=22, color=WHITE)
+        txt_pca = Text("PCA", font_size=22, color='#00A1FF')
+        txt_mlp = Text("MLP", font_size=22, color=WHITE)
 
-        # ═══════════════════════════════════════════════════
-        # SECTION 4: Cube vs Open Box — the key result
-        # ═══════════════════════════════════════════════════
+        box_data.move_to(LEFT * 4 + UP * 1)
+        box_pca.move_to(ORIGIN + UP * 1)
+        box_mlp.move_to(RIGHT * 4 + UP * 1)
 
-        SNOCONE = f'{PLOTS}/snocone'
+        txt_data.move_to(box_data)
+        txt_pca.move_to(box_pca)
+        txt_mlp.move_to(box_mlp)
 
-        cube_box_img = ImageMobject(f'{SNOCONE}/cube_vs_openbox_directions.png')
-        cube_box_img.scale_to_fit_width(13)
-        
-        self.play(FadeIn(cube_box_img), run_time=1.5)
+        arrow1 = Arrow(box_data.get_right(), box_pca.get_left(), buff=0.1, color=GREY)
+        arrow2 = Arrow(box_pca.get_right(), box_mlp.get_left(), buff=0.1, color=GREY)
 
-        caption2 = Text("Smooth mappings have smooth heatmaps of principal components.\n"
-                        "The heatmap derives from our approximate discrete Jacobian J_Δ.",
-                        font_size=16, color=YELLOW)
-        caption2.to_edge(DOWN, buff=0.2)
-        self.play(Write(caption2))
-        
-        self.wait(10)  # voice-over about key result
+        pipeline1 = VGroup(box_data, txt_data, arrow1, box_pca, txt_pca, arrow2, box_mlp, txt_mlp)
 
-        # Transition to entropy histograms:
-        self.play(FadeOut(caption2), run_time=0.5)
-        
-        entropy_img = ImageMobject(f'{SNOCONE}/cube_vs_openbox_entropy_histograms.png')
-        entropy_img.scale_to_fit_width(13)
-        
-        self.play(FadeOut(cube_box_img), FadeIn(entropy_img), run_time=1.5)
-        self.wait(8)  # voice-over about entropy separation
-
-        self.play(FadeOut(entropy_img), run_time=1)
-        
-        # Presentation continues from here — more sections TBD
+        self.play(FadeIn(pipeline1), run_time=1.5)
         self.wait(2)
+
+        # Morph PCA -> UMAP:
+        box_umap = Rectangle(width=2, height=0.8, color='#FF5C00', stroke_width=2)
+        txt_umap = Text("UMAP", font_size=22, color='#FF5C00')
+        box_umap.move_to(ORIGIN + UP * 1)
+        txt_umap.move_to(box_umap)
+
+        self.play(
+            Transform(box_pca, box_umap),
+            Transform(txt_pca, txt_umap),
+            run_time=1.5,
+        )
+        self.wait(2)
+
+        # Fade pipeline up:
+        self.play(pipeline1.animate.shift(UP * 2).set_opacity(0.3), run_time=1)
+
+        # Second diagram: strange attractor -> UMAP -> 2D plane:
+        attractor_points = []
+        t_vals = np.linspace(0, 20, 300)
+        for t in t_vals:
+            x = np.sin(t * 1.1) * 1.2 + np.sin(t * 0.7) * 0.5
+            y = np.cos(t * 0.8) * 1.0 + np.sin(t * 1.3) * 0.4
+            attractor_points.append(np.array([x - 4, y - 1.5, 0]))
+
+        attractor = VMobject(stroke_color='#00A1FF', stroke_width=1.5, stroke_opacity=0.6)
+        attractor.set_points_smoothly(attractor_points)
+
+        label_14d = Text("14-D features", font_size=18, color='#00A1FF')
+        label_14d.next_to(attractor, DOWN, buff=0.3)
+
+        umap_box = Rectangle(width=2, height=1, color='#FF5C00', stroke_width=2)
+        umap_label = Text("UMAP", font_size=24, color='#FF5C00')
+        umap_box.move_to(ORIGIN + DOWN * 1.5)
+        umap_label.move_to(umap_box)
+
+        plane_rect = Rectangle(width=2.5, height=2, color=GREY, stroke_width=1)
+        plane_rect.move_to(RIGHT * 4 + DOWN * 1.5)
+        label_2d = Text("2-D plane", font_size=18, color=GREY_B)
+        label_2d.next_to(plane_rect, DOWN, buff=0.2)
+
+        arrow_in = Arrow(LEFT * 2.5 + DOWN * 1.5, umap_box.get_left(), buff=0.1, color=GREY)
+        arrow_out = Arrow(umap_box.get_right(), plane_rect.get_left(), buff=0.1, color=GREY)
+
+        self.play(Create(attractor), Write(label_14d), run_time=1.5)
+        self.play(FadeIn(umap_box), Write(umap_label), run_time=0.8)
+        self.play(Create(arrow_in), Create(arrow_out),
+                  FadeIn(plane_rect), Write(label_2d), run_time=1)
+        self.wait(3)
+
+        self.play(*[FadeOut(mob) for mob in self.mobjects], run_time=1.5)
+
