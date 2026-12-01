@@ -27,8 +27,22 @@ class DiscreteJacobian(Scene):
 
         self.play(Write(title), run_time=1)
         self.play(Write(subtitle), run_time=1)
-        self.wait(reading_time("Approximating the Discrete Jacobian"))
-        self.play(FadeOut(title), FadeOut(subtitle), run_time=1)
+        self.wait(2)
+
+        # Matrix expansion — the 2×3 Jacobian for a 3D→2D mapping:
+        matrix_eq = MathTex(
+            r"J_\Delta \approx \begin{bmatrix}"
+            r"\frac{\Delta u_0}{\Delta x_0} & \frac{\Delta u_0}{\Delta x_1} & \frac{\Delta u_0}{\Delta x_2} \\"
+            r"\frac{\Delta u_1}{\Delta x_0} & \frac{\Delta u_1}{\Delta x_1} & \frac{\Delta u_1}{\Delta x_2}"
+            r"\end{bmatrix}",
+            font_size=32, color='#00A1FF',
+        )
+        matrix_eq.next_to(subtitle, DOWN, buff=0.5)
+
+        self.play(FadeIn(matrix_eq), run_time=1.5)
+        self.wait(reading_time("Jacobian matrix two by three partial derivatives"))
+
+        self.play(FadeOut(title), FadeOut(subtitle), FadeOut(matrix_eq), run_time=1)
 
         # === Pseudocode ===
         # Fixed-pitch typesetting via ruach_manim.code_block — arrange(DOWN)
