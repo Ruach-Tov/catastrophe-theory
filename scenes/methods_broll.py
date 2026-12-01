@@ -92,20 +92,28 @@ class MethodsBRoll(Scene):
         # mavchin renders for FSK/FM — on the SAME eight embeddings.
         # Teal = coherent dominant axis among neighbors; rose = incoherent
         # (the marbling/branch-cut signature). Panels crossfade in place.
+        # Canonical house ENTROPY_SPECTRUM (Mavchin, blue-orange colorblind-
+        # safe; banded with snap discontinuities — matches cube_box_entropy.py
+        # and the FSK/FM renders exactly):
+        ENTROPY_SPECTRUM = [
+            (0.000, '#00A1FF'), (0.139, '#00A1FF'),
+            (0.140, '#999999'), (0.404, '#999999'),
+            (0.470, '#CC8855'), (0.735, '#CC8855'),
+            (1.000, '#FF5C00')]
+
         def entropy_rgba(h):
-            # teal (#009988) -> grey (#999999) -> rose (#EE3377), h in [0,1]
             import numpy as _np
-            t, g, r = _np.array([0.0, 0.6, 0.53]), _np.array([0.6, 0.6, 0.6]),                       _np.array([0.93, 0.2, 0.47])
-            c = _np.where(h < 0.5, t + (g - t) * (h / 0.5)[..., None] if False else 0, 0)
-            # simple two-segment lerp:
-            if h < 0.5:
-                c = t + (g - t) * (h / 0.5)
-            else:
-                c = g + (r - g) * ((h - 0.5) / 0.5)
-            return _np.array([c[0], c[1], c[2], 1.0])
+            stops = ENTROPY_SPECTRUM
+            for (v0, c0), (v1, c1) in zip(stops, stops[1:]):
+                if h <= v1:
+                    a0 = _np.array(color_to_rgba(c0))
+                    a1 = _np.array(color_to_rgba(c1))
+                    f = 0.0 if v1 == v0 else (h - v0) / (v1 - v0)
+                    return a0 + (a1 - a0) * f
+            return _np.array(color_to_rgba(stops[-1][1]))
 
         phase2_title = Text('local entropy of the principal-component index  '
-                            '(teal = coherent, rose = incoherent)',
+                            '(blue = coherent, orange = incoherent)',
                             font_size=18, color=WHITE).move_to([0, -3.55, 0])
         anims = []
         for (obj, m), pm in panel_registry.items():
@@ -115,6 +123,6 @@ class MethodsBRoll(Scene):
             new_pm.rgbas = np.array([entropy_rgba(h) for h in Hs])
             anims.append(Transform(pm, new_pm))
         self.play(*anims, FadeIn(phase2_title), run_time=2.0)
-        self.wait(reading_time('the instrument tells the same story: coherent teal '
-                               'petals on the open box; rose incoherence wherever '
+        self.wait(reading_time('the instrument tells the same story: coherent blue '
+                               'petals on the open box; orange incoherence wherever '
                                'the closed surface was folded together'))
