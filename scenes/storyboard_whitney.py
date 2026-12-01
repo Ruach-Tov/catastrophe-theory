@@ -79,6 +79,22 @@ class StoryboardWhitney(Scene):
         self.wait(0.5)
 
         # ═══════════════════════════════════════════════════
+        # === Title appears FIRST, before any citations ===
+        caption = Text(
+            "H. Whitney's Survey of Singularity Theory for Mappings of Euclidean Spaces",
+            font_size=18, color=WHITE,
+        )
+        caption_sub = Text(
+            "[Whitney 1955], paragraphs 3–8",
+            font_size=16, color=GREY_B,
+        )
+        caption_sub.next_to(caption, DOWN, buff=0.1)
+        caption_group = VGroup(caption, caption_sub)
+        caption_group.to_edge(UP, buff=0.15)
+
+        self.play(FadeIn(caption_group), run_time=2)
+        self.wait(reading_time("Whitney Survey of Singularity Theory for Mappings"))
+
         # Phase 2: Blue contour around m=1 column
         # with shaded background + open top
         # → "M. Morse 1931"
@@ -132,8 +148,8 @@ class StoryboardWhitney(Scene):
             MathTex(r"\text{Critical points of a function}", font_size=20, color='#00A1FF'),
             MathTex(r"\text{of } n \text{ variables}", font_size=20, color='#00A1FF'),
         ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
-        morse_cite.to_edge(LEFT, buff=0.3)
-        morse_cite.shift(DOWN * 1.0)
+        morse_cite.to_edge(LEFT, buff=0.15)
+        morse_cite.shift(DOWN * 0.5)
 
         connector_morse = CubicBezier(
             blue_contour[2].get_center(),  # left side midpoint
@@ -243,34 +259,27 @@ class StoryboardWhitney(Scene):
                 dot = Dot(pos, radius=DOT_R * 2.5, color='#FF5C00', fill_opacity=0.9)
                 orange_dots.add(dot)
 
-        self.play(Create(orange_dots), run_time=1.5)
+        # Hollow orange circle at n=6, m=11 (off-grid, in the dashed margin):
+        ghost_orange = Circle(radius=DOT_R * 2.5, color='#FF5C00', stroke_width=1.5)
+        ghost_orange.move_to(gp(10, 5))  # m=11 (0-indexed=10), n=6 (0-indexed=5)
+        ghost_orange.set_fill(opacity=0)
 
-        # Citation:
+        self.play(Create(orange_dots), FadeIn(ghost_orange), run_time=1.5)
+
+        # Citation — closer to right edge, bottom at ~n=8:
         whitney44_cite = VGroup(
             Text("(c)", font_size=16, color='#FF5C00'),
             Text("H. Whitney, 1944", font_size=14, color='#FF5C00'),
             MathTex(r"f \text{ with isolated singular pts}", font_size=20, color='#FF5C00'),
             MathTex(r"m = 2n - 1", font_size=22, color='#FF5C00'),
         ).arrange(DOWN, buff=0.06, aligned_edge=LEFT)
-        whitney44_cite.to_edge(RIGHT, buff=0.3)
-        whitney44_cite.shift(UP * 1.5)
+        whitney44_cite.move_to(gp(N_COLS + 2, 8))  # right of grid, bottom at ~n=8
 
         self.play(Write(whitney44_cite), run_time=1.5)
         self.wait(reading_time("H. Whitney 1944 isolated singular points"))
 
         # ═══════════════════════════════════════════════════
-        # Phase 5: Caption fades in at top
+        # Phase 5: (Caption already shown at top — just hold)
         # ═══════════════════════════════════════════════════
 
-        caption = Text(
-            "H. Whitney's Survey of Singularity Theory\n"
-            "for Mappings of Euclidean Spaces\n"
-            "Whitney 1955, ¶3–8",
-            font_size=20, color=WHITE,
-        )
-        caption.to_edge(UP, buff=0.2)
-
-        self.play(FadeIn(caption), run_time=2)
-        self.wait(reading_time("Whitney's Survey of Singularity Theory for Mappings"))
-
-        self.wait(2)
+        self.wait(3)
