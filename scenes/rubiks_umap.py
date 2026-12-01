@@ -95,7 +95,9 @@ def segment_rubiks_umap(scene):
         # fade in solid, tumble, settle:
         scene.play(FadeIn(solid, run_time=1.2))
         scene.play(Rotate(solid, angle=2 * PI, axis=AXIS, about_point=orig3,
-                          run_time=3.5, rate_func=rate_functions.ease_in_out_sine))
+                          run_time=7.0, rate_func=rate_functions.ease_in_out_sine))
+        # 7.0s per revolution (Heath: half the original rate — give the
+        # audience time to register the shape)
         scene.wait(0.3)
         # dissolve solid -> point cloud (Heath's design):
         scene.play(FadeOut(solid, run_time=0.8), FadeIn(cloud, run_time=1.2))
