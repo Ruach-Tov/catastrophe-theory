@@ -68,6 +68,7 @@ class WhatIsUMAP(Scene):
         self.wait(2)
 
         # === Phase 3: Fade all except "Uniform", show definition ===
+        # Keep U + u_full IN PLACE (where they are in the acronym layout)
         self.play(
             FadeOut(M), FadeOut(m_full),
             FadeOut(A), FadeOut(a_full),
@@ -75,32 +76,29 @@ class WhatIsUMAP(Scene):
             run_time=1,
         )
 
-        # Move "Uniform" to center-top:
-        uniform_word = VGroup(U, u_full)
-        self.play(uniform_word.animate.move_to(UP * 2.5), run_time=0.8)
-
+        # U and u_full stay exactly where they are — no movement
         uniform_def = Text(
             '"UMAP constructs a fuzzy topological representation\n'
             'by assuming the data is uniformly distributed\n'
             'on a Riemannian manifold."',
             font_size=20, color=GREY_B,
         )
-        uniform_def.next_to(uniform_word, DOWN, buff=0.5)
+        uniform_def.next_to(u_full, RIGHT, buff=0.5)
         self.play(FadeIn(uniform_def), run_time=1)
         self.wait(reading_time(
             "UMAP constructs a fuzzy topological representation "
             "by assuming the data is uniformly distributed "
             "on a Riemannian manifold"))
         
-        self.play(FadeOut(uniform_def), FadeOut(uniform_word), run_time=1)
+        self.play(FadeOut(uniform_def), FadeOut(U), FadeOut(u_full), run_time=1)
 
-        # === Phase 4: "Manifold" with definition ===
+        # === Phase 4: "Manifold" with definition — appears in its original position ===
         M2 = Text("M", font_size=44, color='#00A1FF', weight=BOLD)
         m2_full = Text("anifold", font_size=36, color=WHITE)
-        manifold_word = VGroup(M2, m2_full).arrange(RIGHT, buff=0.08)
-        manifold_word.move_to(UP * 2.5)
+        M2.move_to(M.get_center())  # exact same position as original M
+        m2_full.next_to(M2, RIGHT, buff=0.08)
 
-        self.play(Write(manifold_word), run_time=0.8)
+        self.play(FadeIn(M2), FadeIn(m2_full), run_time=0.8)
 
         manifold_def = Text(
             "A topological space that locally resembles\n"
@@ -108,39 +106,40 @@ class WhatIsUMAP(Scene):
             "looks flat — but globally it may curve.",
             font_size=20, color=GREY_B,
         )
-        manifold_def.next_to(manifold_word, DOWN, buff=0.5)
+        manifold_def.next_to(m2_full, RIGHT, buff=0.5)
         self.play(FadeIn(manifold_def), run_time=1)
         self.wait(reading_time(
             "A topological space that locally resembles Euclidean space "
             "Near each point the data looks flat but globally it may curve"))
         
-        self.play(FadeOut(manifold_def), FadeOut(manifold_word), run_time=1)
+        self.play(FadeOut(manifold_def), FadeOut(M2), FadeOut(m2_full), run_time=1)
 
-        # === Phase 5: "Approximation" → "Approximating a Manifold" ===
+        # === Phase 5: "Approximation" in its original position ===
         A2 = Text("A", font_size=44, color='#00A1FF', weight=BOLD)
         a2_full = Text("pproximation", font_size=36, color=WHITE)
-        approx_word = VGroup(A2, a2_full).arrange(RIGHT, buff=0.08)
-        approx_word.move_to(UP * 1.5)
+        A2.move_to(A.get_center())  # exact same position as original A
+        a2_full.next_to(A2, RIGHT, buff=0.08)
 
-        self.play(Write(approx_word), run_time=0.8)
+        self.play(FadeIn(A2), FadeIn(a2_full), run_time=0.8)
 
-        approx_sub = Text("Approximating a Manifold", font_size=28, color=GREY_B)
-        approx_sub.next_to(approx_word, DOWN, buff=0.4)
+        approx_sub = Text("Approximating a Manifold", font_size=24, color=GREY_B)
+        approx_sub.next_to(a2_full, RIGHT, buff=0.5)
         self.play(Write(approx_sub), run_time=1)
         self.wait(2)
 
-        # === Phase 6: "Projection" appears ===
+        # === Phase 6: "Projection" in its original position ===
         P2 = Text("P", font_size=44, color='#00A1FF', weight=BOLD)
         p2_full = Text("rojection", font_size=36, color=WHITE)
-        proj_word = VGroup(P2, p2_full).arrange(RIGHT, buff=0.08)
-        proj_word.next_to(approx_sub, DOWN, buff=0.5)
+        P2.move_to(P.get_center())  # exact same position as original P
+        p2_full.next_to(P2, RIGHT, buff=0.08)
 
-        self.play(Write(proj_word), run_time=0.8)
+        self.play(FadeIn(P2), FadeIn(p2_full), run_time=0.8)
         self.wait(3)
 
         # === Phase 7: Fade to paper citation ===
         self.play(
-            FadeOut(approx_word), FadeOut(approx_sub), FadeOut(proj_word),
+            FadeOut(A2), FadeOut(a2_full), FadeOut(approx_sub),
+            FadeOut(P2), FadeOut(p2_full),
             run_time=1.5,
         )
 
