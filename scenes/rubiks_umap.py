@@ -107,10 +107,33 @@ def segment_rubiks_umap(scene):
         # quadrants would collide (v2 render showed exactly that).
         scene.add_fixed_in_frame_mobjects(em)
         em.set_opacity(0)
-        beam = Line(orig3, orig2, stroke_width=2, color=GREY_B)
-        scene.play(Create(beam, run_time=0.5))
+        # Electric-blue FRUSTUM of projection (Heath): a light-volume
+        # trapezoid sitting strictly BETWEEN source and projection —
+        # narrow aperture at the 3D object, wide at the embedding disc.
+        # Drawn fixed-in-frame (screen space) since the embedding lives
+        # there; screen positions of the 3D anchors approximated from
+        # the phi=70/theta=-45 camera. Layered opacity = soft glow.
+        src_s = np.array([-1.65, 1.05, 0]) if orig3[2] > 0 else np.array([-1.65, -1.55, 0])
+        dst_s = np.array([*orig2[:2], 0])
+        gap_s, gap_d = 1.25, 1.35        # clearance: no overlap with clouds
+        u = (dst_s - src_s) / np.linalg.norm(dst_s - src_s)
+        n = np.array([-u[1], u[0], 0])
+        a0, a1 = 0.45, 1.15              # apertures: narrow at source, wide at disc
+        p_src, p_dst = src_s + u * gap_s, dst_s - u * gap_d
+        frustum = VGroup(*[
+            Polygon(p_src + n * a0 * k, p_src - n * a0 * k,
+                    p_dst - n * a1 * k, p_dst + n * a1 * k,
+                    fill_color='#00b7ff', fill_opacity=0.16, stroke_color='#40cfff',
+                    stroke_width=1.2, stroke_opacity=0.5)
+            for k in (1.0, 0.72, 0.45)])
+        scene.add_fixed_in_frame_mobjects(frustum)
+        # fade in via stored target opacities — set_opacity(1) would stack
+        # the three glow layers into solid blue (first render's mistake):
+        frustum.save_state()
+        frustum.set_opacity(0)
+        scene.play(Restore(frustum), run_time=0.8)
         scene.play(em.animate.set_opacity(1), run_time=2.0)
-        scene.play(FadeOut(beam, run_time=0.4))
+        scene.play(FadeOut(frustum, run_time=0.6))
         scene.wait(0.4)
 
     scene.wait(reading_time('marbled chaos above; the clean unfolding below — '
